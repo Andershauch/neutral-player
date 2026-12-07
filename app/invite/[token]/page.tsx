@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { signIn, signOut, useSession } from "next-auth/react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Providers } from "@/components/Providers";
 import PublicSiteHeader from "@/components/public/PublicSiteHeader";
 import PublicPageShell from "@/components/public/PublicPageShell";
+import { MIN_PASSWORD_LENGTH } from "@/lib/setup-validation";
 
 type InviteStatus = "loading" | "invalid" | "expired" | "accepted" | "pending";
 
@@ -37,6 +38,8 @@ function InvitePageContent() {
   const [error, setError] = useState<string | null>(null);
   const [accepting, setAccepting] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const [accountForm, setAccountForm] = useState({ name: "", password: "" });
+  const [creatingAccount, setCreatingAccount] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -69,6 +72,38 @@ function InvitePageContent() {
     router.refresh();
   };
 
+  // There is no open registration: an invited person creates their account here,
+  // tied to the invited email, then signs in and accepts in one go.
+  const createAccountAndAccept = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!invite.email) return;
+    setCreatingAccount(true);
+    setError(null);
+
+    const res = await fetch(`/api/invites/${token}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(accountForm),
+    });
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      setError(data.error || "Kunne ikke oprette kontoen.");
+      setCreatingAccount(false);
+      return;
+    }
+
+    const login = await signIn("credentials", {
+      redirect: false,
+      email: invite.email,
+      password: accountForm.password,
+    });
+    if (!login?.ok) {
+      router.push(`/login?success=account-created&invite=${encodeURIComponent(token)}`);
+      return;
+    }
+    await acceptInvite();
+  };
+
   const loggedInEmail = session?.user?.email?.toLowerCase();
   const inviteEmail = invite.email?.toLowerCase();
   const wrongAccount = Boolean(
@@ -92,8 +127,8 @@ function InvitePageContent() {
                 <p className="np-form-kicker">Invitation</p>
                 <h1 className="np-form-title">Bliv sendt ind i det rigtige team uden friktion.</h1>
                 <p className="np-form-copy">
-                  Invitationer er et vigtigt spring mellem salg, onboarding og daglig drift. Derfor skal siden være
-                  tydelig om konto, organisation og næste handling.
+                  Her ser du, hvilken organisation og rolle invitationen gælder, og hvad du skal gøre for at komme
+                  videre.
                 </p>
               </div>
 
@@ -162,17 +197,49 @@ function InvitePageContent() {
                   {authStatus === "unauthenticated" && (
                     <div className="space-y-3">
                       {shouldRegisterFirst ? (
-                        <>
+                        <form className="space-y-3" onSubmit={createAccountAndAccept}>
                           <p className="text-xs font-semibold text-gray-600">
-                            Der findes ikke en bruger med denne email endnu. Opret konto for at acceptere invitationen.
+                            Der findes ikke en bruger med denne email endnu. Opret din konto for at acceptere invitationen.
                           </p>
+                          <div>
+                            <label htmlFor="invite-name" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+                              Fulde navn
+                            </label>
+                            <input
+                              id="invite-name"
+                              type="text"
+                              required
+                              className="np-field"
+                              value={accountForm.name}
+                              onChange={(e) => setAccountForm({ ...accountForm, name: e.target.value })}
+                              disabled={creatingAccount}
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="invite-password" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+                              Adgangskode
+                            </label>
+                            <input
+                              id="invite-password"
+                              type="password"
+                              autoComplete="new-password"
+                              required
+                              minLength={MIN_PASSWORD_LENGTH}
+                              placeholder={`Mindst ${MIN_PASSWORD_LENGTH} tegn`}
+                              className="np-field"
+                              value={accountForm.password}
+                              onChange={(e) => setAccountForm({ ...accountForm, password: e.target.value })}
+                              disabled={creatingAccount}
+                            />
+                          </div>
                           <div className="flex flex-col gap-3 sm:flex-row">
-                            <Link
-                              href={`/register?invite=${encodeURIComponent(token)}`}
-                              className="np-btn-primary px-4 py-3 text-center"
+                            <button
+                              type="submit"
+                              disabled={creatingAccount || accepting}
+                              className="np-btn-primary px-4 py-3 text-center disabled:opacity-50"
                             >
-                              Opret konto og acceptér
-                            </Link>
+                              {creatingAccount ? "Opretter..." : "Opret konto og acceptér"}
+                            </button>
                             <Link
                               href={`/login?invite=${encodeURIComponent(token)}`}
                               className="np-btn-ghost px-4 py-3 text-center"
@@ -180,14 +247,11 @@ function InvitePageContent() {
                               Jeg har allerede konto
                             </Link>
                           </div>
-                        </>
+                        </form>
                       ) : (
                         <div className="flex flex-col gap-3 sm:flex-row">
                           <Link href={`/login?invite=${encodeURIComponent(token)}`} className="np-btn-primary px-4 py-3 text-center">
                             Log ind for at acceptere
-                          </Link>
-                          <Link href={`/register?invite=${encodeURIComponent(token)}`} className="np-btn-ghost px-4 py-3 text-center">
-                            Opret konto
                           </Link>
                         </div>
                       )}

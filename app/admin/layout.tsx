@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { Providers } from "@/components/Providers";
 import { resolveThemeForOrganization } from "@/lib/theme";
 import { buildThemeCssVars } from "@/lib/theme-css";
+import { isSetupComplete } from "@/lib/setup";
 
 export default async function AdminLayout({
   children,
@@ -13,7 +14,8 @@ export default async function AdminLayout({
 }) {
   const orgCtx = await getCurrentOrgContext();
   if (!orgCtx) {
-    redirect("/login");
+    // Signed in (the proxy guarantees it) but not a member of the organization.
+    redirect((await isSetupComplete()) ? "/unauthorized" : "/setup");
   }
 
   const [subscription, resolvedTheme] = await Promise.all([

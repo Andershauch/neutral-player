@@ -140,7 +140,7 @@ function LoginContent() {
               <p className="text-[11px] font-bold uppercase tracking-tight text-gray-400">{t.login.missingAccount}</p>
               {invite ? (
                 <Link
-                  href={`/register?invite=${encodeURIComponent(invite)}`}
+                  href={`/invite/${encodeURIComponent(invite)}`}
                   className="mt-2 inline-block text-xs font-black uppercase tracking-widest text-blue-600 hover:text-blue-700"
                 >
                   {t.login.buyOrCreate}

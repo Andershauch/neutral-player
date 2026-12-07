@@ -2,7 +2,6 @@ import { cache } from "react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getTrialEndDate } from "@/lib/plan-limits";
 
 export type OrgRole = "owner" | "admin" | "editor" | "viewer";
 
@@ -35,68 +34,15 @@ async function getCurrentOrgContextUncached(): Promise<OrgContext | null> {
     userId = user.id;
   }
 
-  let membership = await prisma.organizationUser.findUnique({
+  // Standalone: there is exactly one organization, and users only join it via
+  // setup or an accepted invite. A user without membership has no access.
+  const membership = await prisma.organizationUser.findUnique({
     where: { userId },
     select: {
       organizationId: true,
       role: true,
     },
   });
-
-  // Auto-provision a personal workspace so existing users are not locked out.
-  if (!membership) {
-    const displayName = session.user.name?.trim() || session.user.email.split("@")[0] || "Workspace";
-    const workspaceName = `${displayName} Workspace`;
-
-    try {
-      const created = await prisma.$transaction(async (tx) => {
-        const org = await tx.organization.create({
-          data: {
-            name: workspaceName,
-          },
-          select: { id: true },
-        });
-
-        // Prøveperioden starter når workspacet oprettes, så embeds spiller fra dag ét.
-        await tx.subscription.create({
-          data: {
-            organizationId: org.id,
-            plan: "trial",
-            status: "trialing",
-            trialEndsAt: getTrialEndDate(),
-          },
-        });
-
-        await tx.organizationActivation.create({
-          data: { organizationId: org.id },
-        });
-
-        const orgUser = await tx.organizationUser.create({
-          data: {
-            organizationId: org.id,
-            userId,
-            role: "owner",
-          },
-          select: {
-            organizationId: true,
-            role: true,
-          },
-        });
-
-        return orgUser;
-      });
-      membership = created;
-    } catch {
-      // If a concurrent request created the membership first, fetch it.
-      membership = await prisma.organizationUser.findUnique({
-        where: { userId },
-        select: {
-          organizationId: true,
-          role: true,
-        },
-      });
-    }
-  }
 
   if (!membership || !isOrgRole(membership.role)) {
     return null;

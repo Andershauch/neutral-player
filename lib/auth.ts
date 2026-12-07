@@ -59,6 +59,18 @@ export const authOptions: NextAuthOptions = {
         });
 
         if (!existingUser) {
+          // No open registration: a new Google account is only let in when it
+          // has a pending invite, which it then accepts on the invite page.
+          const pendingInvite = await prisma.invite.findFirst({
+            where: {
+              email: { equals: user.email, mode: "insensitive" },
+              acceptedAt: null,
+              expiresAt: { gt: new Date() },
+            },
+            select: { id: true },
+          });
+          if (!pendingInvite) return false;
+
           await prisma.user.create({
             data: {
               email: user.email,

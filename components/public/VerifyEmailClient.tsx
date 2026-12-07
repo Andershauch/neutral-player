@@ -76,10 +76,10 @@ export default function VerifyEmailClient({ token }: VerifyEmailClientProps) {
         {status === "success" && (
           <div className="space-y-4">
             <div className="np-status-banner np-status-banner-success">
-              Din email er bekræftet. Du kan nu fortsætte setup.
+              Din email er bekræftet. Du kan nu fortsætte til dashboardet.
             </div>
-            <Link href="/setup/workspace" className="np-btn-primary block px-4 py-3 text-center">
-              Fortsæt til setup
+            <Link href="/admin/dashboard" className="np-btn-primary block px-4 py-3 text-center">
+              Gå til dashboard
             </Link>
           </div>
         )}
@@ -87,8 +87,8 @@ export default function VerifyEmailClient({ token }: VerifyEmailClientProps) {
         {status === "error" && (
           <div className="space-y-4">
             <div className="np-status-banner np-status-banner-error">{error || "Linket er ugyldigt."}</div>
-            <Link href="/setup/workspace" className="np-btn-ghost block px-4 py-3 text-center">
-              Tilbage til setup
+            <Link href="/admin/dashboard" className="np-btn-ghost block px-4 py-3 text-center">
+              Tilbage til dashboard
             </Link>
           </div>
         )}
