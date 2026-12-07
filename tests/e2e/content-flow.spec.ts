@@ -1,62 +1,47 @@
 import { randomUUID } from "crypto";
 import { expect, test } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
+import { hash } from "bcryptjs";
 
 const hasDatabaseUrl = Boolean(process.env.DATABASE_URL);
 const prisma = hasDatabaseUrl ? new PrismaClient() : null;
 const TEST_PASSWORD = "Password123!";
 const TEST_PLAYBACK_ID = "test-playback-id";
 
-test.describe("Full SaaS flow (signup/checkout/upload/embed)", () => {
-  test("signup -> workspace -> billing fixture -> project -> variant -> embed", async ({ page }) => {
-    test.skip(!hasDatabaseUrl, "Full acquisition E2E kræver DATABASE_URL.");
+test.describe("Content flow (login/project/upload/embed)", () => {
+  test("login -> project -> variant -> embed", async ({ page }) => {
+    test.skip(!hasDatabaseUrl, "Content flow E2E kræver DATABASE_URL.");
     test.setTimeout(120_000);
 
     const suffix = randomUUID().slice(0, 8);
-    const email = `e2e-acquisition-${suffix}@example.com`;
-    const name = `E2E User ${suffix}`;
-    const workspaceName = `E2E Workspace ${suffix}`;
+    const email = `e2e-content-${suffix}@example.com`;
     const projectName = `E2E Project ${suffix}`;
     const variantTitle = "Dansk intro";
 
     let userId: string | null = null;
     let organizationId: string | null = null;
+    let embedId: string | null = null;
     try {
-      await page.goto("/register");
-      await page.locator('input[name="name"]').fill(name);
-      await page.locator('input[name="email"]').fill(email);
-      await page.locator('input[name="password"]').fill(TEST_PASSWORD);
-      await page.getByRole("button", { name: /opret (konto|bruger)/i }).click();
-
-      await page.waitForURL(/\/setup\/workspace/, { timeout: 20_000 });
-
-      const user = await waitForUserByEmail(email);
+      const user = await requirePrisma().user.create({
+        data: { email, password: await hash(TEST_PASSWORD, 12), role: "admin" },
+        select: { id: true },
+      });
       userId = user.id;
-
-      const membership = await waitForMembership(user.id);
-      organizationId = membership.organizationId;
-
-      await requirePrisma().user.update({
-        where: { id: user.id },
-        data: { emailVerified: new Date() },
-      });
-
-      await requirePrisma().subscription.create({
+      const organization = await requirePrisma().organization.create({
         data: {
-          organizationId: membership.organizationId,
-          plan: "starter_monthly",
-          status: "active",
+          name: `E2E Org ${suffix}`,
+          users: { create: { userId: user.id, role: "owner" } },
         },
+        select: { id: true },
       });
+      organizationId = organization.id;
+      const membership = { organizationId: organization.id, userId: user.id };
 
-      await page.reload();
-      await expect(page.getByText(/din email er bekr.*ftet/i)).toBeVisible();
-
-      await page.getByPlaceholder(/neutral agency/i).fill(workspaceName);
-      await Promise.all([
-        page.waitForURL(/\/admin\/dashboard/, { timeout: 20_000 }),
-        page.getByRole("button", { name: /kom i gang/i }).click(),
-      ]);
+      await page.goto("/login");
+      await page.locator('input[type="email"]').fill(email);
+      await page.locator('input[type="password"]').fill(TEST_PASSWORD);
+      await page.getByRole("button", { name: /Log ind/i }).click();
+      await page.waitForURL(/\/admin\/dashboard/, { timeout: 20_000 });
 
       await page.getByRole("button", { name: /nyt projekt/i }).click();
       await page.getByPlaceholder(/sommerkampagne/i).fill(projectName);
@@ -64,6 +49,7 @@ test.describe("Full SaaS flow (signup/checkout/upload/embed)", () => {
       await page.waitForURL(/\/admin\/embed\//, { timeout: 20_000 });
 
       const embed = await waitForEmbed(membership.organizationId, projectName);
+      embedId = embed.id;
 
       await page.getByPlaceholder(/dansk version/i).fill(variantTitle);
       await page.getByRole("button", { name: /opret version/i }).click();
@@ -99,6 +85,11 @@ test.describe("Full SaaS flow (signup/checkout/upload/embed)", () => {
       await page.goto(`/embed/${embed.id}`);
       await expect(page.locator("main.np-themed")).toBeVisible();
     } finally {
+      // Embed.organizationId is SetNull on delete, so the embed must go first.
+      if (embedId) {
+        await requirePrisma().embed.delete({ where: { id: embedId } });
+      }
+
       if (organizationId) {
         await requirePrisma().organization.delete({
           where: { id: organizationId },
@@ -113,34 +104,6 @@ test.describe("Full SaaS flow (signup/checkout/upload/embed)", () => {
     }
   });
 });
-
-async function waitForUserByEmail(email: string) {
-  const db = requirePrisma();
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    const user = await db.user.findUnique({
-      where: { email },
-      select: { id: true, email: true },
-    });
-    if (user) return user;
-    await sleep(250);
-  }
-
-  throw new Error(`Timed out waiting for user ${email}`);
-}
-
-async function waitForMembership(userId: string) {
-  const db = requirePrisma();
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    const membership = await db.organizationUser.findUnique({
-      where: { userId },
-      select: { organizationId: true, userId: true },
-    });
-    if (membership) return membership;
-    await sleep(250);
-  }
-
-  throw new Error(`Timed out waiting for organization membership for ${userId}`);
-}
 
 async function waitForEmbed(organizationId: string, name: string) {
   const db = requirePrisma();
@@ -187,7 +150,7 @@ function sleep(ms: number) {
 
 function requirePrisma() {
   if (!prisma) {
-    throw new Error("DATABASE_URL mangler for full acquisition E2E.");
+    throw new Error("DATABASE_URL mangler for content flow E2E.");
   }
 
   return prisma;

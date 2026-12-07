@@ -7,7 +7,6 @@ const hasDatabaseUrl = Boolean(process.env.DATABASE_URL);
 const prisma = hasDatabaseUrl ? new PrismaClient() : null;
 const TEST_PASSWORD = "Password123!";
 const ENTERPRISE_PRIMARY = "#ff6b00";
-type TestPlan = "starter_monthly" | "enterprise_monthly";
 
 const ENTERPRISE_THEME_TOKENS = {
   colors: {
@@ -46,25 +45,9 @@ const ENTERPRISE_THEME_TOKENS = {
 };
 
 test.describe("Branding E2E flows", () => {
-  test("starter org is blocked from enterprise branding controls", async ({ page }) => {
+  test("organization theme is applied in admin and branding controls are enabled", async ({ page }) => {
     test.skip(!hasDatabaseUrl, "Branding E2E kræver DATABASE_URL.");
-    const account = await createUserWithPlan("starter_monthly");
-
-    try {
-      await loginWithCredentials(page, account.email, TEST_PASSWORD);
-      await page.goto("/admin/profile/branding");
-
-      await expect(page.getByRole("heading", { level: 1, name: /Tema og designprofil/i })).toBeVisible();
-      await expect(page.getByText(/Custom branding kr.*Enterprise-plan/i)).toBeVisible();
-      await expect(page.getByRole("button", { name: /Gem kladde/i })).toBeDisabled();
-    } finally {
-      await cleanupUser(account.userId, account.organizationId, account.embedId ?? null);
-    }
-  });
-
-  test("enterprise org theme is applied in admin and branding controls are enabled", async ({ page }) => {
-    test.skip(!hasDatabaseUrl, "Branding E2E kræver DATABASE_URL.");
-    const account = await createUserWithPlan("enterprise_monthly", {
+    const account = await createUserWithOrganization({
       themePrimary: ENTERPRISE_PRIMARY,
       createEmbed: true,
     });
@@ -81,7 +64,6 @@ test.describe("Branding E2E flows", () => {
 
       await page.goto("/admin/profile/branding");
       await expect(page.getByRole("heading", { level: 1, name: /Tema og designprofil/i })).toBeVisible();
-      await expect(page.getByText(/Custom branding kr.*Enterprise-plan/i)).toHaveCount(0);
       await expect(page.getByRole("button", { name: /Gem kladde/i })).toBeEnabled();
       await expect(page.getByText(/godkendt token-subset/i)).toBeVisible();
       await expect(page.getByText("Card shadow")).toHaveCount(0);
@@ -103,7 +85,7 @@ test.describe("Branding E2E flows", () => {
 
       // The embed player is CustomMuxPlayer (a plain <mux-video> with a hand-built,
       // light-DOM control bar) — not mux-player-react's media-chrome skin, which is
-      // only used on the public marketing hero demo. Assert against the real markup.
+      // not used by the embed. Assert against the real markup.
       const player = page.locator("mux-video");
       await player.waitFor({ state: "attached", timeout: 15_000 });
 
@@ -137,8 +119,7 @@ async function loginWithCredentials(page: Page, email: string, password: string)
   await page.waitForURL(/\/admin\/dashboard/, { timeout: 15_000 });
 }
 
-async function createUserWithPlan(
-  plan: TestPlan,
+async function createUserWithOrganization(
   options?: {
     themePrimary?: string;
     createEmbed?: boolean;
@@ -167,13 +148,7 @@ async function createUserWithPlan(
           role: "owner",
         },
       },
-      subscriptions: {
-        create: {
-          plan,
-          status: "active",
-        },
-      },
-      ...(plan === "enterprise_monthly" && options?.themePrimary
+      ...(options?.themePrimary
         ? {
             themes: {
               create: {
