@@ -4,7 +4,9 @@ Guidance for Claude Code (and other AI agents) working in this repo.
 
 ## Hvad projektet er
 
-Neutral-player er et multi-tenant SaaS video-CMS (Next.js 16, React 19, TypeScript, Tailwind v4, Prisma + Postgres/Neon) rettet mod danske kommuner og skoler. Kunder uploader video via Mux, organiserer den i Projekt → Gruppe → Variant (sprogversioner), og distribuerer den via en isoleret `/embed/[id]`-iframe. `README.md` er arkitektur-håndbogen. `docs/saas-roadmap.md` er den erklærede "source of truth" for roadmap/status — læs den før du antager noget er `TODO`/`DONE`, men stol ikke blindt på markørerne (kendt teknisk gæld: de er selv-rapporterede og ikke altid verificerede). `PROJECT_DASHBOARD.md` er en periodisk auto-genereret audit af projektets tilstand.
+> **Branch `standalone`:** her ombygges produktet til en installérbar, white-label udgave med én organisation. Source of truth for det arbejde er `docs/standalone-roadmap.md` (faser og beslutningslog). SaaS-udgaven kører videre fra `main` og er tagget `saas-final`. På denne branch findes Stripe, planer/grænser, prøveperiode, vandmærke, `/register`, `/pricing`, marketing-CMS, `/internal` og Sentry ikke længere. Første kørsel mod en tom database går til `/setup`.
+
+Neutral-player er et video-CMS (Next.js 16, React 19, TypeScript, Tailwind v4, Prisma + Postgres) rettet mod danske kommuner og skoler. Udgaven på `main` er multi-tenant SaaS. Kunder uploader video via Mux, organiserer den i Projekt → Gruppe → Variant (sprogversioner), og distribuerer den via en isoleret `/embed/[id]`-iframe. `README.md` er arkitektur-håndbogen. `docs/saas-roadmap.md` er den erklærede "source of truth" for roadmap/status — læs den før du antager noget er `TODO`/`DONE`, men stol ikke blindt på markørerne (kendt teknisk gæld: de er selv-rapporterede og ikke altid verificerede). `PROJECT_DASHBOARD.md` er en periodisk auto-genereret audit af projektets tilstand.
 
 ## Sprog-konvention
 
@@ -26,16 +28,14 @@ Change rules (fra `default-design-rules.md`, gælder generelt):
 ## Delte utilities at genbruge (ikke genopfinde)
 
 - `lib/theme-schema.ts` / `lib/theme.ts` / `lib/theme-css.ts` — tema-tokens, resolve og CSS-variabel-udsendelse.
-- `lib/authz.ts` — RBAC-prædikater (view/edit/manage/billing).
-- `lib/plan-limits.ts` / `lib/plans.ts` — plan-grænser og plan-opløsning.
-- `lib/marketing-content-*.ts` — marketing-indhold lever i databasen og rammer ikke live før republicering (se `docs/marketing-content-runbook.md`); ret aldrig kun i kode-defaults og antag at det er nok.
+- `lib/authz.ts` — RBAC-prædikater (view/edit/manage/branding).
+- `lib/setup.ts` / `lib/setup-validation.ts` — første kørsel: opretter den ene organisation og første admin.
 - `lib/prisma.ts` — Prisma client singleton.
 
 ## Test og verifikation
 
 - `npm run test` — unit + API-contract tests (Vitest). Trygt at køre altid.
 - `npm run test:e2e` — Playwright smoke-suite. Trygt at køre altid, kræver ikke eksterne credentials for kernen (nogle DB-baserede specs kræver kun at `DATABASE_URL` er sat).
-- `npm run test:e2e:external` — **kør aldrig uden eksplicit aftale** med brugeren. Rammer rigtig hosted Stripe checkout og rigtig Mux-upload, kræver `E2E_ENABLE_EXTERNAL_BILLING_UPLOAD=1` og rigtige credentials.
 - `npm run test:ci` inkluderer begge — spørg først, jf. `PROJECT_DASHBOARD.md`s note om at dette har "heavy dependencies".
 - `npm run perf:budget` — tjekker client-bundle-størrelse mod budget (2600 KB total / 1100 KB pr. chunk), kører allerede i CI.
 - Der findes i dag ingen React-komponent-tests (kun `lib/`-logik i `tests/unit/`). Tilføj dem løbende ved refactors af high-risk logik, ikke som et selvstændigt stort projekt.
@@ -48,5 +48,6 @@ Change rules (fra `default-design-rules.md`, gælder generelt):
 
 ## Kendte faldgruber (fra tidligere hændelser, se `docs/`)
 
-- Marketing-indhold: en kode-default-ændring rammer ikke live-siden før `scripts/publish-marketing-defaults.mjs` køres — published indhold i databasen vinder altid over kode-defaults. Se `docs/marketing-content-runbook.md`.
+- Migrationen `20261207130000_standalone_drop_saas_layer` er destruktiv (dropper SaaS-tabeller). Den må aldrig køres mod den delte Neon-database, som SaaS-udgaven bruger.
+- DB-baserede e2e-specs opretter og sletter egne testrækker i den database, `.env` peger på.
 - `organizationId` er indekseret bredt i skemaet, men foreign keys som `Group.embedId`/`Variant.groupId` var det historisk ikke — tjek altid `@@index` ved nye hyppige join/filter-kolonner.

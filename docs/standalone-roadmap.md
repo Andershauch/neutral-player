@@ -30,10 +30,17 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
 - Denne roadmap og beslutningsloggen nedenfor.
 
 ### Fase 1: Fjern SaaS-laget og første kørsel
-**Status:** `IN PROGRESS`
+**Status:** `IN PROGRESS` (koden er landet; migrationen er endnu ikke kørt mod en database)
 - Fjern Stripe, planer og grænser, `InvoiceRequest`, `UsageMonth`, prøveperiodens lukning af embeds, vandmærke, `/register`, `/pricing`, marketing-CMS, intern superadmin og ren SaaS-opsætning (Sentry, Vercel).
 - Prisma-migration der dropper SaaS-tabeller og -kolonner. Køres aldrig mod den delte Neon-database.
 - Første kørsel: tom database fører til `/setup` (organisationsnavn, admin-email, adgangskode). Derefter forsvinder siden, og login fører til dashboardet. Ingen åben registrering.
+- Landet 2026-12-07:
+  - Fjernet: Stripe (checkout, portal, webhook), planer og kapabiliteter, grænser på projekter/versioner/brugere/minutter, månedligt forbrug, fakturaanmodninger (EAN), prøveperiodens lukning af embeds, vandmærke, `/register`, `/setup/workspace`, `/pricing`, `/faq`, `/contact`, marketing-CMS, `/internal` og Sentry.
+  - `/` sender til `/setup` ved tom database, ellers til dashboardet. `/setup` opretter organisation og første admin og findes derefter ikke længere.
+  - Nye konti oprettes kun fra en invitation (på invitationssiden). Google-login lukker kun nye brugere ind, hvis de har en åben invitation.
+  - Branding er altid slået til for organisationen. Aktiveringstjeklisten har nu tre trin: projekt, upload, embed.
+  - Migration `20261207130000_standalone_drop_saas_layer` er genereret med `prisma migrate diff` ud fra det forrige skema. Den er destruktiv og kun til standalone-installationer.
+- Mangler: kør migrationshistorikken mod en tom, lokal Postgres og gennemgå `/setup` i browseren.
 
 ### Fase 2: Konfiguration i appen
 **Status:** `TODO`
@@ -77,3 +84,6 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
 - 2026-12-07: Interne videoer beskyttes med godkendte domæner og kortlivede, signerede links (ikke ægte adgangskontrol).
 - 2026-12-07: Mail er valgfri; Resend og SMTP kommer bag et interface senere.
 - 2026-12-07: Admin er kun på dansk indtil videre.
+- 2026-12-07: Ingen åben registrering. Nye konti oprettes kun via `/setup` (første admin) eller fra en invitation.
+- 2026-12-07: Sentry fjernes; en selvhostet installation sender ikke fejl til vores Sentry.
+- 2026-12-07: Organisationens branding er altid slået til (ingen plan-gate).

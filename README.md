@@ -4,6 +4,22 @@ Dette dokument fungerer som den tekniske "Source of Truth" for Video CMS-projekt
 
 ---
 
+## Standalone-udgaven (branch `standalone`)
+
+Branchen `standalone` er den installérbare udgave med én organisation. Se `docs/standalone-roadmap.md`.
+
+**Prøv den lokalt mod en tom database.** Brug aldrig den delte Neon-database til dette: migrationshistorikken på branchen dropper SaaS-tabeller.
+
+1. Start en tom Postgres, fx med Docker: `docker run -d --name np-standalone -e POSTGRES_PASSWORD=postgres -p 5433:5432 postgres:16`
+2. Peg denne terminal på den (miljøvariabler vinder over `.env`):
+   - `$env:DATABASE_URL = "postgresql://postgres:postgres@localhost:5433/postgres"`
+   - `$env:DIRECT_DATABASE_URL = $env:DATABASE_URL`
+   - `$env:NEXTAUTH_URL = "http://localhost:3000"`
+3. `npx prisma migrate deploy`
+4. `npm run dev` og åbn `http://localhost:3000`. Du lander på `/setup`. Opret organisation og admin, og du kommer til dashboardet. Derefter sender `/setup` dig til login.
+
+---
+
 ## 🧠 Systemets Design-filosofi
 
 ### 1. "Clean Embed" Strategien
