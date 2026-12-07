@@ -30,7 +30,7 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
 - Denne roadmap og beslutningsloggen nedenfor.
 
 ### Fase 1: Fjern SaaS-laget og første kørsel
-**Status:** `IN PROGRESS` (koden er landet; migrationen er endnu ikke kørt mod en database)
+**Status:** `DONE`
 - Fjern Stripe, planer og grænser, `InvoiceRequest`, `UsageMonth`, prøveperiodens lukning af embeds, vandmærke, `/register`, `/pricing`, marketing-CMS, intern superadmin og ren SaaS-opsætning (Sentry, Vercel).
 - Prisma-migration der dropper SaaS-tabeller og -kolonner. Køres aldrig mod den delte Neon-database.
 - Første kørsel: tom database fører til `/setup` (organisationsnavn, admin-email, adgangskode). Derefter forsvinder siden, og login fører til dashboardet. Ingen åben registrering.
@@ -40,7 +40,7 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
   - Nye konti oprettes kun fra en invitation (på invitationssiden). Google-login lukker kun nye brugere ind, hvis de har en åben invitation.
   - Branding er altid slået til for organisationen. Aktiveringstjeklisten har nu tre trin: projekt, upload, embed.
   - Migration `20261207130000_standalone_drop_saas_layer` er genereret med `prisma migrate diff` ud fra det forrige skema. Den er destruktiv og kun til standalone-installationer.
-- Mangler: kør migrationshistorikken mod en tom, lokal Postgres og gennemgå `/setup` i browseren.
+- Verificeret 2026-12-07 mod en tom, lokal Postgres (Docker): hele migrationshistorikken kører igennem, og databasen svarer derefter præcis til skemaet. `/setup` er gennemført i browseren, og bagefter sender `/setup` til login. Upload, undertekster og transskription virker (lokalt med SaaS-udgavens Mux-nøgler fra `.env`, indtil fase 2).
 
 ### Fase 2: Konfiguration i appen
 **Status:** `TODO`
