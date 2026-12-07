@@ -228,3 +228,13 @@ model OrganizationTheme {
   @@index([organizationId])
   @@index([scope, status])
 }
+
+/// Installation-wide settings (standalone edition), e.g. video provider credentials.
+/// Secret values are stored encrypted (AES-256-GCM) with a key derived from NEXTAUTH_SECRET.
+model AppSetting {
+  key       String   @id
+  value     String   @db.Text
+  encrypted Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
