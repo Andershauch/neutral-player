@@ -1,14 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import Mux from "@mux/mux-node";
 import { getOrgContextForContentEdit } from "@/lib/authz";
+import { findVideoProvider, getVideoProvider } from "@/lib/video";
 import { markOnboardingStep } from "@/lib/onboarding";
 import { buildRateLimitKey, checkRateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
-
-const mux = new Mux({
-  tokenId: process.env.MUX_TOKEN_ID!,
-  tokenSecret: process.env.MUX_TOKEN_SECRET!,
-});
 
 export async function DELETE(
   req: Request,
@@ -40,7 +35,7 @@ export async function DELETE(
 
     if (variant.muxAssetId) {
       try {
-        await mux.video.assets.delete(variant.muxAssetId);
+        await (await findVideoProvider())?.deleteAsset(variant.muxAssetId);
       } catch {
         // Ignore stale Mux assets
       }
@@ -106,15 +101,11 @@ export async function PATCH(
     };
 
     if (uploadId) {
-      const upload = await mux.video.uploads.retrieve(uploadId);
-      const assetId = upload.asset_id;
+      const { assetId, playbackId } = await (await getVideoProvider()).getUploadStatus(uploadId);
 
       if (!assetId) {
         return NextResponse.json({ error: "Asset er ikke genereret endnu" }, { status: 400 });
       }
-
-      const asset = await mux.video.assets.retrieve(assetId);
-      const playbackId = asset.playback_ids?.[0]?.id;
 
       const actor = await prisma.user.findUnique({
         where: { id: orgCtx.userId },
@@ -125,7 +116,7 @@ export async function PATCH(
         where: { id },
         data: {
           muxAssetId: assetId,
-          muxPlaybackId: playbackId,
+          muxPlaybackId: playbackId ?? undefined,
           muxUploadId: uploadId,
         },
       });

@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
-import Mux from "@mux/mux-node";
 import { prisma } from "@/lib/prisma";
 import { getOrgContextForContentEdit } from "@/lib/authz";
+import { getVideoProvider } from "@/lib/video";
 import { buildRateLimitKey, checkRateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 import { buildSubtitleTrackName, isSupportedSubtitleLanguage } from "@/lib/subtitles";
 import { getRequestIdFromRequest, logApiError, logApiInfo, logApiWarn } from "@/lib/observability";
-
-const muxClient = new Mux({
-  tokenId: process.env.MUX_TOKEN_ID!,
-  tokenSecret: process.env.MUX_TOKEN_SECRET!,
-});
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const requestId = getRequestIdFromRequest(req);
@@ -66,22 +61,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
-    // Undertekster genereres ud fra assetets lydspor, saa vi skal finde det foerst.
-    const asset = await muxClient.video.assets.retrieve(variant.muxAssetId);
-    const audioTrack = asset.tracks?.find((track) => track.type === "audio");
+    const name = buildSubtitleTrackName(languageCode);
+    const captions = await (await getVideoProvider()).requestAutoCaptions(variant.muxAssetId, languageCode, name);
 
-    if (!audioTrack?.id) {
+    if (!captions.ok) {
       return NextResponse.json(
         { error: "Videoen har ikke et lydspor, der kan tekstes." },
         { status: 409 }
       );
     }
-
-    const name = buildSubtitleTrackName(languageCode);
-
-    await muxClient.video.assets.generateSubtitles(variant.muxAssetId, audioTrack.id, {
-      generated_subtitles: [{ language_code: languageCode, name }],
-    });
 
     const record = await prisma.variantSubtitle.upsert({
       where: { variantId_languageCode: { variantId, languageCode } },
@@ -211,7 +199,8 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
 
     if (subtitle.muxTrackId && subtitle.variant.muxAssetId) {
       try {
-        await muxClient.video.assets.deleteTrack(subtitle.variant.muxAssetId, subtitle.muxTrackId);
+        const provider = await getVideoProvider();
+        await provider.deleteTextTrack(subtitle.variant.muxAssetId, subtitle.muxTrackId);
       } catch (error) {
         // Sporet kan allerede vaere fjernet hos Mux. Vores raekke skal ryddes uanset.
         logApiWarn(req, "Mux track delete failed, removing local record anyway", {

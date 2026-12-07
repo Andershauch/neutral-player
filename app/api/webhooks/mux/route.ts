@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import Mux from "@mux/mux-node";
 import { prisma } from "@/lib/prisma";
+import { getVideoWebhookSecret } from "@/lib/video";
+import { unwrapMuxWebhook } from "@/lib/video/mux";
 import { getRequestIdFromRequest, logApiError, logApiInfo, logApiWarn } from "@/lib/observability";
 
 interface MuxWebhookEventEnvelope {
@@ -13,18 +14,16 @@ export async function POST(req: Request) {
   const requestId = getRequestIdFromRequest(req);
 
   try {
-    const webhookSecret = process.env.MUX_WEBHOOK_SECRET;
+    const webhookSecret = await getVideoWebhookSecret();
     if (!webhookSecret) {
       logApiWarn(req, "Mux webhook misconfigured: missing MUX_WEBHOOK_SECRET");
       return NextResponse.json({ error: "MUX_WEBHOOK_SECRET mangler." }, { status: 500 });
     }
 
     const rawBody = await req.text();
-    const mux = new Mux({ webhookSecret });
-
     let event: MuxWebhookEventEnvelope;
     try {
-      event = mux.webhooks.unwrap(rawBody, req.headers) as unknown as MuxWebhookEventEnvelope;
+      event = unwrapMuxWebhook(rawBody, req.headers, webhookSecret);
     } catch (error) {
       logApiWarn(req, "Mux webhook rejected: invalid signature or payload", {
         error: error instanceof Error ? error.message : String(error),

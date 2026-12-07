@@ -1,13 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import Mux from "@mux/mux-node";
 import { getOrgContextForContentEdit } from "@/lib/authz";
+import { getVideoProvider } from "@/lib/video";
 import { markOnboardingStep } from "@/lib/onboarding";
-
-const muxClient = new Mux({
-  tokenId: process.env.MUX_TOKEN_ID!,
-  tokenSecret: process.env.MUX_TOKEN_SECRET!,
-});
 
 export async function POST(
   req: Request,
@@ -30,18 +25,17 @@ export async function POST(
       return NextResponse.json({ error: "Ingen Mux upload fundet" }, { status: 404 });
     }
 
-    const upload = await muxClient.video.uploads.retrieve(variant.muxUploadId);
+    const upload = await (await getVideoProvider()).getUploadStatus(variant.muxUploadId);
 
-    if (upload.status === "asset_created" && upload.asset_id) {
-      const asset = await muxClient.video.assets.retrieve(upload.asset_id);
-      const playbackId = asset.playback_ids?.[0]?.id;
+    if (upload.assetCreated && upload.assetId) {
+      const playbackId = upload.playbackId;
 
       if (playbackId) {
         await prisma.variant.update({
           where: { id: variantId },
           data: {
             muxPlaybackId: playbackId,
-            muxAssetId: upload.asset_id,
+            muxAssetId: upload.assetId,
           },
         });
 

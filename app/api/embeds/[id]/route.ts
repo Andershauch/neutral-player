@@ -1,13 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import Mux from "@mux/mux-node";
 import { getOrgContextForContentEdit } from "@/lib/authz";
+import { findVideoProvider } from "@/lib/video";
 import { buildRateLimitKey, checkRateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
-
-const mux = new Mux({
-  tokenId: process.env.MUX_TOKEN_ID!,
-  tokenSecret: process.env.MUX_TOKEN_SECRET!,
-});
 
 function normalizeAllowedDomains(input: unknown): string {
   const raw = typeof input === "string" ? input.trim() : "";
@@ -169,10 +164,11 @@ export async function DELETE(
     }
 
     const variants = project.groups.flatMap((g) => g.variants);
+    const provider = variants.some((v) => v.muxAssetId) ? await findVideoProvider() : null;
     for (const variant of variants) {
-      if (variant.muxAssetId) {
+      if (variant.muxAssetId && provider) {
         try {
-          await mux.video.assets.delete(variant.muxAssetId);
+          await provider.deleteAsset(variant.muxAssetId);
         } catch (muxErr) {
           console.error("Mux sletning fejlede (kan ignoreres):", muxErr);
         }

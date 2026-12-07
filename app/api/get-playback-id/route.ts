@@ -1,10 +1,5 @@
 import { NextResponse } from "next/server";
-import Mux from "@mux/mux-node";
-
-const mux = new Mux({
-  tokenId: process.env.MUX_TOKEN_ID,
-  tokenSecret: process.env.MUX_TOKEN_SECRET,
-});
+import { getVideoProvider } from "@/lib/video";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -13,16 +8,11 @@ export async function GET(request: Request) {
   if (!uploadId) return NextResponse.json({ error: "Mangler ID" }, { status: 400 });
 
   try {
-    // 1. Find information om uploaden
-    const upload = await mux.video.uploads.retrieve(uploadId);
+    const status = await (await getVideoProvider()).getUploadStatus(uploadId);
 
-    // 2. Hvis uploaden har en asset_id (betyder den er færdigbehandlet)
-    if (upload.asset_id) {
-      const asset = await mux.video.assets.retrieve(upload.asset_id);
-      
-      // 3. Find playback ID'et
-      const playbackId = asset.playback_ids?.[0]?.id;
-      return NextResponse.json({ playbackId });
+    // An asset id means the upload has been processed.
+    if (status.assetId) {
+      return NextResponse.json({ playbackId: status.playbackId ?? undefined });
     }
 
     return NextResponse.json({ error: "Videoen behandles stadig..." }, { status: 202 });

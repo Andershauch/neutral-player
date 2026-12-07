@@ -40,4 +40,22 @@ describe("API route contracts", () => {
       expect(source).toContain(item.guard);
     }
   });
+
+  it("talks to the video provider only through lib/video", () => {
+    const routeFiles: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(path.join(process.cwd(), dir), { withFileTypes: true })) {
+        const rel = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(rel);
+        else if (/\.(ts|tsx)$/.test(entry.name)) routeFiles.push(rel);
+      }
+    };
+    walk("app");
+
+    for (const file of routeFiles) {
+      const source = read(file);
+      expect(source, file).not.toContain("@mux/mux-node");
+      expect(source, file).not.toContain("process.env.MUX_");
+    }
+  });
 });

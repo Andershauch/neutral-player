@@ -1,12 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import Mux from "@mux/mux-node";
 import { getOrgContextForContentEdit } from "@/lib/authz";
-
-const mux = new Mux({
-  tokenId: process.env.MUX_TOKEN_ID,
-  tokenSecret: process.env.MUX_TOKEN_SECRET,
-});
+import { getVideoProvider } from "@/lib/video";
 
 export async function PATCH(
   req: Request,
@@ -28,21 +23,17 @@ export async function PATCH(
       return NextResponse.json({ error: "Variant ikke fundet" }, { status: 404 });
     }
 
-    const upload = await mux.video.uploads.retrieve(uploadId);
-    const assetId = upload.asset_id;
+    const { assetId, playbackId } = await (await getVideoProvider()).getUploadStatus(uploadId);
 
     if (!assetId) {
       return NextResponse.json({ error: "Asset ikke klar endnu" }, { status: 400 });
     }
 
-    const asset = await mux.video.assets.retrieve(assetId);
-    const playbackId = asset.playback_ids?.[0]?.id;
-
     const updatedVariant = await prisma.variant.update({
       where: { id: variant.id },
       data: {
         muxAssetId: assetId,
-        muxPlaybackId: playbackId,
+        muxPlaybackId: playbackId ?? undefined,
         muxUploadId: uploadId,
       },
     });
