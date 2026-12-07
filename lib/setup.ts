@@ -1,6 +1,8 @@
 import { hash } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import type { SetupInput } from "@/lib/setup-validation";
+import { hasAnyVideoSetting } from "@/lib/settings/video-settings-input";
+import { saveVideoSettings } from "@/lib/settings/video-settings";
 
 /// The standalone edition runs exactly one organization. Setup is complete
 /// once that organization exists; until then every visitor is sent to /setup.
@@ -40,6 +42,10 @@ export async function runInitialSetup(input: SetupInput): Promise<{ organization
     await tx.organizationUser.create({
       data: { organizationId: organization.id, userId: user.id, role: "owner" },
     });
+
+    if (hasAnyVideoSetting(input.video)) {
+      await saveVideoSettings(input.video, tx);
+    }
 
     await tx.organizationActivation.create({
       data: { organizationId: organization.id },

@@ -7,7 +7,14 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/setup-validation";
 
 export default function SetupForm() {
   const router = useRouter();
-  const [form, setForm] = useState({ organizationName: "", email: "", password: "" });
+  const [form, setForm] = useState({
+    organizationName: "",
+    email: "",
+    password: "",
+    muxTokenId: "",
+    muxTokenSecret: "",
+    muxWebhookSecret: "",
+  });
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -113,6 +120,62 @@ export default function SetupForm() {
             disabled={isLoading}
           />
         </div>
+        <details className="np-section-card-muted">
+          <summary className="cursor-pointer text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+            Videoudbyder (valgfrit)
+          </summary>
+          <p className="mt-3 text-xs text-gray-500">
+            Mux-nøgler bruges til upload og afspilning. Du kan også angive dem senere under Indstillinger. De gemmes
+            krypteret.
+          </p>
+          <div className="mt-3 space-y-3">
+            <div>
+              <label htmlFor="muxTokenId" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+                Mux token ID
+              </label>
+              <input
+                id="muxTokenId"
+                name="muxTokenId"
+                type="text"
+                autoComplete="off"
+                className="np-field"
+                value={form.muxTokenId}
+                onChange={handleChange}
+                disabled={isLoading}
+              />
+            </div>
+            <div>
+              <label htmlFor="muxTokenSecret" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+                Mux token secret
+              </label>
+              <input
+                id="muxTokenSecret"
+                name="muxTokenSecret"
+                type="password"
+                autoComplete="off"
+                className="np-field"
+                value={form.muxTokenSecret}
+                onChange={handleChange}
+                disabled={isLoading}
+              />
+            </div>
+            <div>
+              <label htmlFor="muxWebhookSecret" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+                Mux webhook signing secret (valgfri)
+              </label>
+              <input
+                id="muxWebhookSecret"
+                name="muxWebhookSecret"
+                type="password"
+                autoComplete="off"
+                className="np-field"
+                value={form.muxWebhookSecret}
+                onChange={handleChange}
+                disabled={isLoading}
+              />
+            </div>
+          </div>
+        </details>
         <button
           type="submit"
           disabled={isLoading}

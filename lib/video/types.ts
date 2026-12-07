@@ -48,6 +48,8 @@ export interface VideoProvider {
   readonly id: VideoProviderId;
   readonly capabilities: VideoProviderCapabilities;
 
+  /// Throws when the credentials are rejected by the provider.
+  checkConnection(): Promise<void>;
   createUpload(): Promise<CreatedUpload>;
   getUploadStatus(uploadId: string): Promise<UploadStatus>;
   deleteAsset(assetId: string): Promise<void>;

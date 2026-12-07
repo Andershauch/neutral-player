@@ -29,6 +29,10 @@ export class MuxVideoProvider implements VideoProvider {
     this.client = new Mux({ tokenId: credentials.tokenId, tokenSecret: credentials.tokenSecret });
   }
 
+  async checkConnection(): Promise<void> {
+    await this.client.video.assets.list({ limit: 1 });
+  }
+
   async createUpload(): Promise<CreatedUpload> {
     const upload = await this.client.video.uploads.create({
       cors_origin: "*",

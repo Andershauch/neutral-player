@@ -8,7 +8,12 @@ describe("validateSetupInput", () => {
     const result = validateSetupInput(valid);
     expect(result).toEqual({
       ok: true,
-      value: { organizationName: "Eksempel Kommune", email: "admin@eksempel.dk", password: valid.password },
+      value: {
+        organizationName: "Eksempel Kommune",
+        email: "admin@eksempel.dk",
+        password: valid.password,
+        video: { tokenId: undefined, tokenSecret: undefined, webhookSecret: undefined },
+      },
     });
   });
 
@@ -32,5 +37,14 @@ describe("validateSetupInput", () => {
   it("caps the organization name length", () => {
     const result = validateSetupInput({ ...valid, organizationName: "x".repeat(200) });
     expect(result.ok && result.value.organizationName.length).toBe(80);
+  });
+
+  it("accepts optional Mux credentials", () => {
+    const result = validateSetupInput({ ...valid, muxTokenId: "id", muxTokenSecret: "secret" });
+    expect(result.ok && result.value.video).toEqual({ tokenId: "id", tokenSecret: "secret", webhookSecret: undefined });
+  });
+
+  it("rejects a Mux token id without a secret", () => {
+    expect(validateSetupInput({ ...valid, muxTokenId: "id" }).ok).toBe(false);
   });
 });

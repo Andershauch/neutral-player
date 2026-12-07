@@ -1,3 +1,5 @@
+import { parseVideoSettingsInput, type VideoSettingsInput } from "@/lib/settings/video-settings-input";
+
 /// Pure setup/account validation, shared by the server routes and the client forms.
 export const MIN_PASSWORD_LENGTH = 8;
 
@@ -5,6 +7,8 @@ export interface SetupInput {
   organizationName: string;
   email: string;
   password: string;
+  /// Optional video provider credentials; can also be entered later under Indstillinger.
+  video: VideoSettingsInput;
 }
 
 export type SetupValidation =
@@ -27,5 +31,17 @@ export function validateSetupInput(raw: unknown): SetupValidation {
     return { ok: false, error: `Adgangskoden skal være mindst ${MIN_PASSWORD_LENGTH} tegn.` };
   }
 
-  return { ok: true, value: { organizationName: organizationName.slice(0, 80), email, password } };
+  const video = parseVideoSettingsInput({
+    tokenId: body.muxTokenId,
+    tokenSecret: body.muxTokenSecret,
+    webhookSecret: body.muxWebhookSecret,
+  });
+  if (!video.ok) {
+    return { ok: false, error: video.error };
+  }
+
+  return {
+    ok: true,
+    value: { organizationName: organizationName.slice(0, 80), email, password, video: video.value },
+  };
 }

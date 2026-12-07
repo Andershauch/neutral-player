@@ -12,6 +12,10 @@ export function canManageMembersRole(role: OrgRole): boolean {
   return role === "owner" || role === "admin";
 }
 
+export function canManageSettingsRole(role: OrgRole): boolean {
+  return role === "owner" || role === "admin";
+}
+
 export function canManageBrandingRole(role: OrgRole): boolean {
   return role === "owner" || role === "admin";
 }
@@ -56,5 +60,11 @@ export async function getOrgContextForMemberManagement(): Promise<OrgContext | n
 export async function getOrgContextForBranding(): Promise<OrgContext | null> {
   const ctx = await getCurrentOrgContext();
   if (!ctx || !canManageBrandingRole(ctx.role)) return null;
+  return ctx;
+}
+
+export async function getOrgContextForSettings(): Promise<OrgContext | null> {
+  const ctx = await getCurrentOrgContext();
+  if (!ctx || !canManageSettingsRole(ctx.role)) return null;
   return ctx;
 }
