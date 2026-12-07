@@ -10,7 +10,6 @@ export default function Sidebar() {
   const { data: session } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [avatarImage, setAvatarImage] = useState<string | null>(null);
-  const [canAccessInternal, setCanAccessInternal] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -38,25 +37,6 @@ export default function Sidebar() {
     };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    const loadInternalAccess = async () => {
-      try {
-        const res = await fetch("/api/internal/access", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as { canAccessInternal?: boolean };
-        if (!active) return;
-        setCanAccessInternal(Boolean(data.canAccessInternal));
-      } catch {
-        // ignore
-      }
-    };
-    void loadInternalAccess();
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const sections = [
     {
       label: "Oversigt",
@@ -75,9 +55,6 @@ export default function Sidebar() {
       ],
     },
   ];
-
-  const userRole = session?.user?.role || "";
-  const canViewInternal = canAccessInternal || userRole === "np_super_admin" || userRole === "np_support_admin";
 
   return (
     <>
@@ -136,21 +113,6 @@ export default function Sidebar() {
             </div>
           ))}
 
-          {canViewInternal && (
-            <Link
-              href="/internal"
-              onClick={() => setIsOpen(false)}
-              className={`group flex items-center px-5 py-4 text-sm font-black uppercase tracking-[0.08em] rounded-2xl border transition-all duration-200 ${
-                pathname.startsWith("/internal")
-                  ? "bg-blue-600 text-white border-blue-600 shadow-lg shadow-blue-200"
-                  : "text-gray-500 border-transparent hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 hover:shadow-md hover:shadow-blue-100 hover:-translate-y-0.5"
-              }`}
-            >
-              <span className={`${pathname.startsWith("/internal") ? "" : "group-hover:translate-x-0.5"} transition-transform duration-200`}>
-                Internal tools
-              </span>
-            </Link>
-          )}
         </nav>
 
         <div className="mt-auto px-4 pb-5 pt-4 border-t border-gray-100 space-y-2">

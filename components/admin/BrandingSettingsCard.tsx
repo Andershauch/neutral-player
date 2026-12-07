@@ -279,7 +279,7 @@ export default function BrandingSettingsCard({
 
           {isCustomerLimited ? (
             <p className="rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">
-              Enterprise self-service viser et godkendt token-subset. Avancerede felter styres af internal admin.
+              Enterprise self-service viser et godkendt token-subset..
             </p>
           ) : null}
 
