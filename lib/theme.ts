@@ -1,4 +1,3 @@
-import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_THEME_TOKENS, validateThemeTokens, type ThemeTokens, type ThemeScope, type ThemeStatus } from "@/lib/theme-schema";
 
@@ -168,18 +167,5 @@ function readThemeTokensOrNull(
       timestamp: new Date().toISOString(),
     })
   );
-  Sentry.captureMessage("Invalid theme payload detected", {
-    level: "warning",
-    tags: {
-      scope: meta.scope,
-      themeSubsystem: "runtime-resolve",
-    },
-    extra: {
-      organizationId: meta.organizationId,
-      themeId: theme.id,
-      errors: validated.errors,
-    },
-  });
-
   return null;
 }

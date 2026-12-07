@@ -1,16 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
-
 export default function GlobalError({
   error,
 }: {
   error: Error & { digest?: string };
 }) {
-  useEffect(() => {
-    Sentry.captureException(error);
-  }, [error]);
+  console.error(error);
 
   // global-error erstatter hele root layout, så globals.css er ikke tilgængelig her.
   return (
@@ -63,7 +58,7 @@ export default function GlobalError({
             Der opstod en uventet fejl
           </h1>
           <p style={{ margin: "0 0 24px", fontSize: "14px", lineHeight: 1.6, color: "#6b7280" }}>
-            Fejlen er registreret, og vi kigger på den. Prøv at genindlæse siden eller gå tilbage til forsiden.
+            Prøv at genindlæse siden eller gå tilbage til forsiden.
           </p>
           {/* Fuld sideindlæsning er med vilje: global-error betyder at React-træet er brudt,
               så en klientnavigation kan ikke stoles på til at komme videre. */}

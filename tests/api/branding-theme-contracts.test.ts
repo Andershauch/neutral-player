@@ -36,11 +36,10 @@ describe("Branding theme API contracts", () => {
     expect(source).toContain("requestId");
   });
 
-  it("reports invalid theme payloads to logs and Sentry during runtime resolution", () => {
+  it("reports invalid theme payloads to logs during runtime resolution", () => {
     const source = read("lib/theme.ts");
 
     expect(source).toContain("Invalid theme payload detected");
-    expect(source).toContain("Sentry.captureMessage");
   });
 
   it("limits customer branding UI to the approved self-service subset", () => {
