@@ -42,16 +42,21 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
   - Migration `20261207130000_standalone_drop_saas_layer` er genereret med `prisma migrate diff` ud fra det forrige skema. Den er destruktiv og kun til standalone-installationer.
 - Verificeret 2026-12-07 mod en tom, lokal Postgres (Docker): hele migrationshistorikken kører igennem, og databasen svarer derefter præcis til skemaet. `/setup` er gennemført i browseren, og bagefter sender `/setup` til login. Upload, undertekster og transskription virker (lokalt med SaaS-udgavens Mux-nøgler fra `.env`, indtil fase 2).
 
-### Fase 2: Konfiguration i appen
-**Status:** `TODO`
-- Setup-guiden udvides med Mux-nøgler, offentlig URL og valgfri mail.
-- Indstillinger gemmes i databasen (hemmeligheder krypteret med den hemmelige nøgle fra `.env`).
-- `.env` reduceres til `DATABASE_URL`, hemmelig nøgle og offentlig URL.
+### Fase 2: Videoudbyder-interface og konfiguration i appen
+**Status:** `DONE` (for video; mail og offentlig URL mangler, se nedenfor)
+- Fælles interface for upload, status, sletning, afspilning, undertekster og webhooks. Mux er første implementering, uden ændret adfærd.
+- Mux-nøgler sættes i setup-guiden eller under Indstillinger og gemmes i databasen. Hemmeligheder krypteres med en nøgle afledt af `NEXTAUTH_SECRET`.
+- Landet 2026-12-07:
+  - `lib/video`: `VideoProvider` med kapabiliteter (`autoCaptions`, `signedPlayback`, `directUpload`, `webhooks`). `MuxVideoProvider` er eneste implementering. Ingen route under `app/` importerer Mux eller læser `MUX_*` direkte (tjekkes af en kontrakttest).
+  - `lib/settings`: tabellen `AppSetting` (migration `20261207140000_add_app_settings`, additiv). Hemmeligheder krypteres med AES-256-GCM.
+  - Rækkefølge: værdi gemt i appen, ellers miljøvariabel (`MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_WEBHOOK_SECRET`), ellers ingen. Eksisterende installationer virker derfor uændret.
+  - `/admin/settings` (ejer og admin): viser hvor hver værdi kommer fra, gem, test forbindelsen og fjern gemte nøgler. Ændringer skrives i aktivitetsloggen. `/setup` har en valgfri sektion til Mux-nøgler.
+- Mangler (flyttet til senere faser): mail-indstillinger (fase 5) og offentlig URL i appen (fase 7). `.env` skal derfor stadig have `NEXTAUTH_URL` og evt. mail-nøgler.
+- Bemærk: skiftes `NEXTAUTH_SECRET`, kan gemte hemmeligheder ikke længere læses og skal indtastes igen.
 
-### Fase 3: Videoudbyder-interface
+### Fase 3: Direkte URL som videoudbyder
 **Status:** `TODO`
-- Fælles interface for upload, afspilning, undertekster og webhooks.
-- Mux som første implementering, derefter direkte URL (MP4/HLS).
+- Anden implementering af `VideoProvider`: direkte URL (MP4/HLS) uden Mux.
 
 ### Fase 4: Interne videoer
 **Status:** `TODO`
@@ -87,3 +92,6 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
 - 2026-12-07: Ingen åben registrering. Nye konti oprettes kun via `/setup` (første admin) eller fra en invitation.
 - 2026-12-07: Sentry fjernes; en selvhostet installation sender ikke fejl til vores Sentry.
 - 2026-12-07: Organisationens branding er altid slået til (ingen plan-gate).
+- 2026-12-07: Videoudbyder-interfacet kom i fase 2 (før direkte URL), fordi indstillingerne skulle have et sted at bo.
+- 2026-12-07: Indstillinger gemmes i tabellen `AppSetting`; hemmeligheder krypteres med en nøgle afledt af `NEXTAUTH_SECRET` (ingen ekstra nøgle i `.env`).
+- 2026-12-07: Værdier gemt i appen vinder over miljøvariabler; miljøvariabler bruges som fallback.

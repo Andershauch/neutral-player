@@ -30,6 +30,8 @@ Change rules (fra `default-design-rules.md`, gælder generelt):
 - `lib/theme-schema.ts` / `lib/theme.ts` / `lib/theme-css.ts` — tema-tokens, resolve og CSS-variabel-udsendelse.
 - `lib/authz.ts` — RBAC-prædikater (view/edit/manage/branding).
 - `lib/setup.ts` / `lib/setup-validation.ts` — første kørsel: opretter den ene organisation og første admin.
+- `lib/video` — videoudbyder-interface (`getVideoProvider`/`findVideoProvider`). Routes må ikke importere `@mux/mux-node` eller læse `MUX_*` direkte.
+- `lib/settings` — installationsindstillinger i `AppSetting` (hemmeligheder krypteret, nøgle afledt af `NEXTAUTH_SECRET`).
 - `lib/prisma.ts` — Prisma client singleton.
 
 ## Test og verifikation
