@@ -2,7 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getOrgContextForContentEdit } from "@/lib/authz";
-import { assertLimit } from "@/lib/plan-limits";
 import { markOnboardingStep } from "@/lib/onboarding";
 
 export async function createEmbed(formData: FormData) {
@@ -14,11 +13,6 @@ export async function createEmbed(formData: FormData) {
   const name = formData.get("name") as string;
   if (!name?.trim()) {
     return { error: "Navn mangler" };
-  }
-
-  const limitCheck = await assertLimit(orgCtx.orgId, "projects");
-  if (!limitCheck.ok) {
-    return { error: limitCheck.error };
   }
 
   try {

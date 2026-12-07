@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getOrgContextForContentEdit } from "@/lib/authz";
-import { assertLimit } from "@/lib/plan-limits";
 import { markOnboardingStep } from "@/lib/onboarding";
 import { getRequestIdFromRequest, logApiError, logApiInfo, logApiWarn } from "@/lib/observability";
 import { buildRateLimitKey, checkRateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
@@ -31,19 +30,6 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const name = typeof body?.name === "string" ? body.name.trim() : "";
-    const limitCheck = await assertLimit(orgCtx.orgId, "projects");
-    if (!limitCheck.ok) {
-      logApiWarn(request, "Create project blocked by plan limit", {
-        orgId: orgCtx.orgId,
-        limit: limitCheck.limit,
-        used: limitCheck.used,
-      });
-      return NextResponse.json(
-        { error: limitCheck.error, code: limitCheck.code, limit: limitCheck.limit, used: limitCheck.used },
-        { status: 402 }
-      );
-    }
-
     const newEmbed = await prisma.embed.create({
       data: {
         name: name || "Nyt Projekt",

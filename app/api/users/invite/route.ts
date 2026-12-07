@@ -10,7 +10,6 @@ import {
   type InviteRole,
 } from "@/lib/invites";
 import { sendInviteEmail } from "@/lib/invite-email";
-import { assertLimit } from "@/lib/plan-limits";
 import { getRequestIdFromRequest, logApiError, logApiInfo, logApiWarn } from "@/lib/observability";
 import { buildRateLimitKey, checkRateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 
@@ -89,19 +88,6 @@ export async function POST(req: Request) {
         acceptedAt: null,
       },
     });
-
-    const seatLimit = await assertLimit(orgCtx.orgId, "seats");
-    if (!seatLimit.ok) {
-      logApiWarn(req, "Invite blocked by plan seat limit", {
-        orgId: orgCtx.orgId,
-        limit: seatLimit.limit,
-        used: seatLimit.used,
-      });
-      return NextResponse.json(
-        { error: seatLimit.error, code: seatLimit.code, limit: seatLimit.limit, used: seatLimit.used },
-        { status: 402 }
-      );
-    }
 
     const organization = await prisma.organization.findUnique({
       where: { id: orgCtx.orgId },

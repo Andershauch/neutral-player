@@ -6,8 +6,6 @@ import { useAsyncAction } from "@/hooks/useAsyncAction";
 import FormField from "@/components/ui/FormField";
 
 type BrandingApiResponse = {
-  plan: string;
-  canUseEnterpriseBranding: boolean;
   defaultTokens: ThemeTokens;
   activeTheme: {
     source: "default" | "global" | "organization";
@@ -22,8 +20,6 @@ type BrandingApiResponse = {
 
 interface BrandingSettingsCardProps {
   canManageBranding: boolean;
-  canUseEnterpriseBranding: boolean;
-  currentPlanLabel: string;
   editorMode?: "full" | "customer_limited";
   endpoint?: string;
   sectionKicker?: string;
@@ -48,8 +44,6 @@ const FONT_WEIGHT_OPTIONS = [400, 500, 600, 700, 800].map((weight) => ({
 
 export default function BrandingSettingsCard({
   canManageBranding,
-  canUseEnterpriseBranding,
-  currentPlanLabel,
   editorMode = "full",
   endpoint = "/api/branding/theme",
   sectionKicker = "Branding",
@@ -59,7 +53,7 @@ export default function BrandingSettingsCard({
   onChanged,
 }: BrandingSettingsCardProps) {
   const [success, setSuccess] = useState<string | null>(null);
-  const [themeName, setThemeName] = useState("Enterprise tema");
+  const [themeName, setThemeName] = useState("Organisationens tema");
   const [draftThemeId, setDraftThemeId] = useState<string | null>(null);
   const [tokens, setTokens] = useState<ThemeTokens | null>(null);
   const [activeTokens, setActiveTokens] = useState<ThemeTokens | null>(null);
@@ -79,7 +73,7 @@ export default function BrandingSettingsCard({
       setTokens(initialTokens);
       setActiveTokens(data.activeTheme.tokens);
       setDefaultTokens(data.defaultTokens);
-      setThemeName(data.draftTheme?.name || "Enterprise tema");
+      setThemeName(data.draftTheme?.name || "Organisationens tema");
       setDraftThemeId(data.draftTheme?.id || null);
       setSourceLabel(data.activeTheme.source);
     },
@@ -91,7 +85,7 @@ export default function BrandingSettingsCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canManageBranding, endpoint, refreshKey]);
 
-  const isReadOnly = !canManageBranding || !canUseEnterpriseBranding;
+  const isReadOnly = !canManageBranding;
   const isCustomerLimited = editorMode === "customer_limited";
 
   const previewStyle = useMemo(() => {
@@ -226,15 +220,10 @@ export default function BrandingSettingsCard({
         <p className="np-kicker text-blue-600">{sectionKicker}</p>
         <h2 className="text-lg font-bold text-gray-900 uppercase tracking-tight">{sectionTitle}</h2>
         <p className="mt-1 text-sm text-gray-500">
-          {sectionSubtitle || `Plan: ${currentPlanLabel}. Aktiv theme-kilde: ${sourceLabel}.`}
+          {sectionSubtitle || `Aktiv theme-kilde: ${sourceLabel}.`}
         </p>
       </div>
 
-      {!canUseEnterpriseBranding && (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700">
-          Custom branding kraever Enterprise-plan.
-        </p>
-      )}
       {!canManageBranding && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700">
           Du har ikke rettigheder til at redigere branding.
@@ -279,7 +268,7 @@ export default function BrandingSettingsCard({
 
           {isCustomerLimited ? (
             <p className="rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">
-              Enterprise self-service viser et godkendt token-subset..
+              Branding-editoren viser et godkendt token-subset..
             </p>
           ) : null}
 

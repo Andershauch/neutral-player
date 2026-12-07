@@ -3,7 +3,6 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getOrgContextForBranding } from "@/lib/authz";
 import { getRequestIdFromRequest, logApiError, logApiInfo, logApiWarn } from "@/lib/observability";
-import { getOrgPlanAndCapabilities } from "@/lib/plan-capabilities";
 import { DEFAULT_THEME_TOKENS, validateCustomerThemeTokens } from "@/lib/theme-schema";
 import { getLatestDraftThemeForOrganization, getNextOrgThemeVersion, resolveThemeForOrganization } from "@/lib/theme";
 
@@ -15,16 +14,12 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Ingen adgang" }, { status: 403 });
     }
 
-    const [{ plan, capabilities }, resolvedTheme, draftTheme] = await Promise.all([
-      getOrgPlanAndCapabilities(orgCtx.orgId),
+    const [resolvedTheme, draftTheme] = await Promise.all([
       resolveThemeForOrganization(orgCtx.orgId),
       getLatestDraftThemeForOrganization(orgCtx.orgId),
     ]);
 
     return NextResponse.json({
-      plan,
-      capabilities,
-      canUseEnterpriseBranding: capabilities.enterpriseBrandingEnabled,
       defaultTokens: DEFAULT_THEME_TOKENS,
       activeTheme: {
         source: resolvedTheme.source,
@@ -47,19 +42,6 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: "Ingen adgang" }, { status: 403 });
     }
 
-    const { capabilities } = await getOrgPlanAndCapabilities(orgCtx.orgId);
-    if (!capabilities.enterpriseBrandingEnabled) {
-      logApiWarn(req, "Customer branding draft save blocked by plan gate", {
-        area: "branding-theme",
-        organizationId: orgCtx.orgId,
-        requestId,
-      });
-      return NextResponse.json(
-        { error: "Custom branding kræver Enterprise-plan.", code: "ENTERPRISE_REQUIRED" },
-        { status: 403 }
-      );
-    }
-
     const body = (await req.json()) as { name?: unknown; tokens?: unknown };
     const [draft, resolvedTheme] = await Promise.all([
       getLatestDraftThemeForOrganization(orgCtx.orgId),
@@ -78,7 +60,7 @@ export async function PUT(req: Request) {
     }
 
     const rawName = typeof body.name === "string" ? body.name.trim() : "";
-    const nextName = rawName ? rawName.slice(0, 80) : "Enterprise theme draft";
+    const nextName = rawName ? rawName.slice(0, 80) : "Organisationens tema";
 
     const saved = draft
       ? await prisma.organizationTheme.update({
@@ -120,19 +102,6 @@ export async function POST(req: Request) {
     const orgCtx = await getOrgContextForBranding();
     if (!orgCtx) {
       return NextResponse.json({ error: "Ingen adgang" }, { status: 403 });
-    }
-
-    const { capabilities } = await getOrgPlanAndCapabilities(orgCtx.orgId);
-    if (!capabilities.enterpriseBrandingEnabled) {
-      logApiWarn(req, "Customer branding publish blocked by plan gate", {
-        area: "branding-theme",
-        organizationId: orgCtx.orgId,
-        requestId,
-      });
-      return NextResponse.json(
-        { error: "Custom branding kræver Enterprise-plan.", code: "ENTERPRISE_REQUIRED" },
-        { status: 403 }
-      );
     }
 
     const body = (await req.json()) as { action?: unknown; themeId?: unknown };

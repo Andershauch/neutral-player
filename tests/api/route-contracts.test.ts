@@ -33,22 +33,11 @@ describe("API route contracts", () => {
       { file: "app/api/variants/[id]/route.ts", guard: "getOrgContextForContentEdit" },
       { file: "app/api/users/[id]/route.ts", guard: "getOrgContextForMemberManagement" },
       { file: "app/api/users/invite/route.ts", guard: "getOrgContextForMemberManagement" },
-      { file: "app/api/billing/checkout/route.ts", guard: "getOrgContextForBilling" },
     ];
 
     for (const item of expectations) {
       const source = read(item.file);
       expect(source).toContain(item.guard);
     }
-  });
-
-  it("enforces plan limits in create-heavy routes", () => {
-    const sourceEmbeds = read("app/api/embeds/route.ts");
-    const sourceVariants = read("app/api/variants/route.ts");
-    const sourceInvite = read("app/api/users/invite/route.ts");
-
-    expect(sourceEmbeds).toContain("assertLimit");
-    expect(sourceVariants).toContain("assertLimit");
-    expect(sourceInvite).toContain("assertLimit");
   });
 });

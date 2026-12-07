@@ -14,12 +14,9 @@ describe("Branding theme API contracts", () => {
     expect(source).toContain('return NextResponse.json({ error: "Ingen adgang" }, { status: 403 })');
   });
 
-  it("enforces enterprise plan gate and payload validation for customer branding writes", () => {
+  it("validates the payload for customer branding writes", () => {
     const source = read("app/api/branding/theme/route.ts");
 
-    expect(source).toContain("getOrgPlanAndCapabilities");
-    expect(source).toContain("capabilities.enterpriseBrandingEnabled");
-    expect(source).toContain('code: "ENTERPRISE_REQUIRED"');
     expect(source).toContain("validateCustomerThemeTokens");
   });
 
@@ -51,6 +48,6 @@ describe("Branding theme API contracts", () => {
     const cardSource = read("components/admin/BrandingSettingsCard.tsx");
 
     expect(pageSource).toContain('editorMode="customer_limited"');
-    expect(cardSource).toContain("Enterprise self-service viser et godkendt token-subset");
+    expect(cardSource).toContain("Branding-editoren viser et godkendt token-subset");
   });
 });

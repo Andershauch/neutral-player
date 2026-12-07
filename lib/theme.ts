@@ -1,6 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
-import { getOrgPlanAndCapabilities } from "@/lib/plan-capabilities";
 import { DEFAULT_THEME_TOKENS, validateThemeTokens, type ThemeTokens, type ThemeScope, type ThemeStatus } from "@/lib/theme-schema";
 
 type ThemeRecord = {
@@ -44,14 +43,10 @@ export async function getPublishedOrganizationTheme(orgId: string): Promise<Them
 export async function resolveThemeForOrganization(orgId: string): Promise<{
   tokens: ThemeTokens;
   source: "default" | "global" | "organization";
-  plan: string;
-  enterpriseBrandingEnabled: boolean;
 }> {
-  const { plan, capabilities } = await getOrgPlanAndCapabilities(orgId);
-
   const [globalTheme, orgTheme] = await Promise.all([
     getPublishedGlobalTheme(),
-    capabilities.enterpriseBrandingEnabled ? getPublishedOrganizationTheme(orgId) : Promise.resolve(null),
+    getPublishedOrganizationTheme(orgId),
   ]);
 
   const { tokens, source } = resolveThemeTokenSource({
@@ -60,21 +55,15 @@ export async function resolveThemeForOrganization(orgId: string): Promise<{
       scope: "global_default",
       organizationId: null,
     }),
-    organizationTokens: capabilities.enterpriseBrandingEnabled
-      ? readThemeTokensOrNull(orgTheme, {
-          scope: "organization",
-          organizationId: orgId,
-        })
-      : null,
-    enterpriseBrandingEnabled: capabilities.enterpriseBrandingEnabled,
+    organizationTokens: readThemeTokensOrNull(orgTheme, {
+      scope: "organization",
+      organizationId: orgId,
+    }),
+    // Standalone: the single organization always owns its branding.
+    enterpriseBrandingEnabled: true,
   });
 
-  return {
-    tokens,
-    source,
-    plan,
-    enterpriseBrandingEnabled: capabilities.enterpriseBrandingEnabled,
-  };
+  return { tokens, source };
 }
 
 export async function getLatestDraftThemeForOrganization(orgId: string): Promise<ThemeRecord | null> {

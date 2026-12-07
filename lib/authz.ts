@@ -12,10 +12,6 @@ export function canManageMembersRole(role: OrgRole): boolean {
   return role === "owner" || role === "admin";
 }
 
-export function canManageBillingRole(role: OrgRole): boolean {
-  return role === "owner" || role === "admin";
-}
-
 export function canManageBrandingRole(role: OrgRole): boolean {
   return role === "owner" || role === "admin";
 }
@@ -40,11 +36,6 @@ export async function canManageMembers(): Promise<boolean> {
   return role ? canManageMembersRole(role) : false;
 }
 
-export async function canManageBilling(): Promise<boolean> {
-  const role = await getOrgRole();
-  return role ? canManageBillingRole(role) : false;
-}
-
 export async function canManageBranding(): Promise<boolean> {
   const role = await getOrgRole();
   return role ? canManageBrandingRole(role) : false;
@@ -59,12 +50,6 @@ export async function getOrgContextForContentEdit(): Promise<OrgContext | null> 
 export async function getOrgContextForMemberManagement(): Promise<OrgContext | null> {
   const ctx = await getCurrentOrgContext();
   if (!ctx || !canManageMembersRole(ctx.role)) return null;
-  return ctx;
-}
-
-export async function getOrgContextForBilling(): Promise<OrgContext | null> {
-  const ctx = await getCurrentOrgContext();
-  if (!ctx || !canManageBillingRole(ctx.role)) return null;
   return ctx;
 }
 

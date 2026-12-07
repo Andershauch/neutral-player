@@ -12,14 +12,12 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "test:e2e": "playwright test",
-        "test:e2e:external": "playwright test tests/e2e/full-acquisition-and-content.external.spec.ts",
         "test:ci": "npm run test && npm run test:e2e",
         "encoding:check": "node scripts/check-encoding.mjs",
         "encoding:fix": "node scripts/fix-encoding.mjs",
         "perf:budget": "node scripts/check-client-bundle-budget.mjs",
         "theme:backfill-default": "node scripts/backfill-default-theme.mjs",
         "variants:backfill-sort-order": "node scripts/backfill-variant-sort-order.mjs",
-        "marketing:publish-defaults": "node --experimental-strip-types --loader ./scripts/alias-loader.mjs scripts/publish-marketing-defaults.mjs",
         "postinstall": "prisma generate"
     },
     "dependencies": {

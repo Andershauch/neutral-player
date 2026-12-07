@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { resolveThemeForOrganization } from "@/lib/theme";
 import { buildThemeCssVars } from "@/lib/theme-css";
 import { DEFAULT_THEME_TOKENS } from "@/lib/theme-schema";
-import { getOrgPlanState } from "@/lib/plan-limits";
 import { readStoredTranscript } from "@/lib/transcript";
 
 interface PageProps {
@@ -60,25 +59,9 @@ export default async function EmbedPage({ params }: PageProps) {
   const ownHosts = getOwnHosts(reqHeaders);
   const allowedRules = parseAllowedRules(embed.allowedDomains);
 
-  // getOrgPlanState og resolveThemeForOrganization afhaenger begge kun af
-  // embed.organizationId, ikke af hinanden — kør dem parallelt frem for
-  // sekventielt, saa vi ikke laegger to ekstra runde-trip-ventetider oveni
-  // hinanden foer foerste byte paa den absolut mest trafikerede side.
-  const [planState, resolvedTheme] = embed.organizationId
-    ? await Promise.all([
-        getOrgPlanState(embed.organizationId),
-        resolveThemeForOrganization(embed.organizationId),
-      ])
-    : ([
-        null,
-        {
-          tokens: DEFAULT_THEME_TOKENS,
-          source: "default" as const,
-          plan: "free",
-          enterpriseBrandingEnabled: false,
-        },
-      ] as const);
-  const canPlay = Boolean(planState?.canPlayEmbeds);
+  const resolvedTheme = embed.organizationId
+    ? await resolveThemeForOrganization(embed.organizationId)
+    : { tokens: DEFAULT_THEME_TOKENS, source: "default" as const };
 
   const isDomainAllowed =
     allowedRules.includes("*") ||
@@ -86,22 +69,16 @@ export default async function EmbedPage({ params }: PageProps) {
     matchesAllowedRules(source, allowedRules) ||
     allowMissingSource(reqHeaders, source);
 
-  if (!canPlay || !isDomainAllowed) {
-    const blockedBySubscription = !canPlay;
+  if (!isDomainAllowed) {
     await createEmbedBlockAudit({
       organizationId: embed.organizationId ?? null,
       embedId: embed.id,
-      reason: blockedBySubscription ? "subscription" : "domain",
       source,
     });
 
     return (
       <div className="flex items-center justify-center w-screen h-screen bg-black text-white font-sans p-6 text-center">
-        <p className="opacity-80 text-sm">
-          {blockedBySubscription
-            ? "Prøveperioden er udløbet. Videoen er tilgængelig igen, når organisationen vælger en plan."
-            : "Afspilning er ikke tilladt fra dette domæne."}
-        </p>
+        <p className="opacity-80 text-sm">Afspilning er ikke tilladt fra dette domæne.</p>
       </div>
     );
   }
@@ -126,7 +103,6 @@ export default async function EmbedPage({ params }: PageProps) {
         initialVariant={readyVariants[0]}
         allVariants={readyVariants}
         embedName={embed.name}
-        showWatermark={Boolean(planState?.requiresWatermark)}
       />
     </main>
   );
@@ -226,7 +202,6 @@ function allowMissingSource(reqHeaders: Headers, source: SourceHost | null): boo
 async function createEmbedBlockAudit(input: {
   organizationId: string | null;
   embedId: string;
-  reason: "subscription" | "domain";
   source: SourceHost | null;
 }): Promise<void> {
   if (!input.organizationId) return;
@@ -234,8 +209,6 @@ async function createEmbedBlockAudit(input: {
   const sourceLabel = input.source
     ? `${input.source.hostname}${input.source.port ? `:${input.source.port}` : ""}`
     : "unknown-source";
-  const action =
-    input.reason === "subscription" ? "BLOCKERET_EMBED_SUBSCRIPTION" : "BLOCKERET_EMBED_DOMAIN";
 
   try {
     await prisma.auditLog.create({
@@ -243,8 +216,8 @@ async function createEmbedBlockAudit(input: {
         organizationId: input.organizationId,
         userId: null,
         userName: null,
-        action,
-        target: `Embed ${input.embedId} blokeret (${input.reason}) fra ${sourceLabel}`,
+        action: "BLOCKERET_EMBED_DOMAIN",
+        target: `Embed ${input.embedId} blokeret (domain) fra ${sourceLabel}`,
       },
     });
   } catch {

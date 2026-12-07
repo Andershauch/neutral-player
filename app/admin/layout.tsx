@@ -1,7 +1,6 @@
 import Sidebar from "@/components/admin/Sidebar";
 import { redirect } from "next/navigation";
 import { getCurrentOrgContext } from "@/lib/org-context";
-import { prisma } from "@/lib/prisma";
 import { Providers } from "@/components/Providers";
 import { resolveThemeForOrganization } from "@/lib/theme";
 import { buildThemeCssVars } from "@/lib/theme-css";
@@ -18,23 +17,7 @@ export default async function AdminLayout({
     redirect((await isSetupComplete()) ? "/unauthorized" : "/setup");
   }
 
-  const [subscription, resolvedTheme] = await Promise.all([
-    prisma.subscription.findFirst({
-      where: { organizationId: orgCtx.orgId },
-      orderBy: { updatedAt: "desc" },
-      select: { status: true },
-    }),
-    resolveThemeForOrganization(orgCtx.orgId),
-  ]);
-
-  const hasAdminAccess =
-    subscription?.status === "active" ||
-    subscription?.status === "trialing" ||
-    subscription?.status === "past_due";
-
-  if (!hasAdminAccess) {
-    redirect("/pricing");
-  }
+  const resolvedTheme = await resolveThemeForOrganization(orgCtx.orgId);
 
   return (
     <Providers>

@@ -4,8 +4,6 @@ import BrandingSettingsCard from "@/components/admin/BrandingSettingsCard";
 import AppPageHeader from "@/components/navigation/AppPageHeader";
 import { canManageBrandingRole } from "@/lib/authz";
 import { getCurrentOrgContext } from "@/lib/org-context";
-import { getOrgPlanAndCapabilities } from "@/lib/plan-capabilities";
-import { getPlanDisplayName } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +13,6 @@ export default async function BrandingProfilePage() {
     redirect("/login");
   }
 
-  const planCapabilities = await getOrgPlanAndCapabilities(orgCtx.orgId);
   const canManageBranding = canManageBrandingRole(orgCtx.role);
 
   return (
@@ -37,8 +34,6 @@ export default async function BrandingProfilePage() {
 
       <BrandingSettingsCard
         canManageBranding={canManageBranding}
-        canUseEnterpriseBranding={planCapabilities.capabilities.enterpriseBrandingEnabled}
-        currentPlanLabel={getPlanDisplayName(planCapabilities.plan)}
         editorMode="customer_limited"
       />
     </div>

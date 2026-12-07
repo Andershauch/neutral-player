@@ -98,7 +98,6 @@ export default function EmbedEditor({ embed }: EmbedEditorProps) {
   const [newTitle, setNewTitle] = useState("");
   const [newLang, setNewLang] = useState("da");
   const [showPreview, setShowPreview] = useState(false);
-  const [variantLimitError, setVariantLimitError] = useState<string | null>(null);
   const [domainsInput, setDomainsInput] = useState(embed.allowedDomains || "*");
 
   // Genopfrisker de lokale drafts naar en ny embed-prop ankommer (fx efter
@@ -237,50 +236,21 @@ export default function EmbedEditor({ embed }: EmbedEditorProps) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ embedId: embed.id, lang: newLang, title: newTitle.trim() }),
     });
-    if (res.ok) {
-      return { ok: true as const };
+    if (!res.ok) {
+      const data = (await res.json()) as { error?: string };
+      throw new Error(data.error || "Kunne ikke oprette sprogversionen.");
     }
-    const data = (await res.json()) as { error?: string; code?: string };
-    if (data.code === "UPGRADE_REQUIRED") {
-      return { ok: false as const, limitError: data.error || "Plangrænsen er nået." };
-    }
-    throw new Error(data.error || "Kunne ikke oprette sprogversionen.");
   }, {
-    onSuccess: (result) => {
-      if (result.ok) {
-        setNewTitle("");
-        setVariantLimitError(null);
-        router.refresh();
-      } else {
-        setVariantLimitError(result.limitError);
-      }
+    onSuccess: () => {
+      setNewTitle("");
+      router.refresh();
     },
   });
 
   const handleAddVariant = () => {
     if (!newTitle.trim()) return;
-    setVariantLimitError(null);
     addVariantAction.run();
   };
-
-  const upgradeAction = useAsyncAction(async () => {
-    const res = await fetch("/api/billing/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        plan: "standard_monthly",
-        returnTo: "/admin/dashboard",
-        cancelReturnTo: "/admin/dashboard",
-      }),
-    });
-    const data = (await res.json()) as { url?: string; error?: string };
-    if (!res.ok || !data.url) {
-      throw new Error(data.error || "Kunne ikke starte checkout.");
-    }
-    window.location.assign(data.url);
-  }, {
-    onError: (error) => alert(error.message),
-  });
 
   const domainsAction = useAsyncAction(async () => {
     const res = await fetch(`/api/embeds/${embed.id}`, {
@@ -503,19 +473,6 @@ export default function EmbedEditor({ embed }: EmbedEditorProps) {
           </div>
         </div>
         {addVariantAction.error ? <p className="text-xs font-semibold text-red-600">{addVariantAction.error}</p> : null}
-        {variantLimitError ? (
-          <div className="mt-4 space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
-            <p className="text-xs font-semibold text-amber-800">{variantLimitError}</p>
-            <button
-              type="button"
-              onClick={() => upgradeAction.run()}
-              disabled={upgradeAction.isPending}
-              className="rounded-lg bg-blue-600 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-white transition-all hover:bg-blue-700 disabled:opacity-50"
-            >
-              {upgradeAction.isPending ? "Åbner checkout..." : "Opgrader nu"}
-            </button>
-          </div>
-        ) : null}
       </CollapsibleSection>
 
       <section id="variant-library" className="space-y-5">

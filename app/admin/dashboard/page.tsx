@@ -20,23 +20,14 @@ const ProjectListClient = dynamicImport(() => import("@/components/admin/Project
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ billing?: string; onboarding?: string }>;
-}) {
+export default async function DashboardPage() {
   const t = getMessages("da");
-  const resolvedSearchParams = await searchParams;
   const orgCtx = await getOrgContextForContentEdit();
   if (!orgCtx) {
     redirect("/unauthorized");
   }
 
-  const [user, projects, variantStats] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: orgCtx.userId },
-      select: { emailVerified: true },
-    }),
+  const [projects, variantStats, activation] = await Promise.all([
     prisma.embed.findMany({
       where: { organizationId: orgCtx.orgId },
       orderBy: { createdAt: "desc" },
@@ -63,14 +54,8 @@ export default async function DashboardPage({
       _count: { _all: true },
       _sum: { views: true, durationSeconds: true },
     }),
+    getActivationState({ orgId: orgCtx.orgId }),
   ]);
-
-  // Afhaenger af user.emailVerified fra ovenstaaende, saa den kan ikke
-  // koeres parallelt med de tre uafhaengige forespoergsler ovenfor.
-  const activation = await getActivationState({
-    orgId: orgCtx.orgId,
-    emailVerified: Boolean(user?.emailVerified),
-  });
 
   const totalProjects = projects.length;
   const totalVariants = variantStats._count._all || 0;
@@ -98,14 +83,6 @@ export default async function DashboardPage({
             <StatTile label="Video på lager" value={`${storageMinutes} min`} />
           </div>
         </Card>
-      )}
-
-      {resolvedSearchParams.billing === "success" && (
-        <div className="np-status-banner np-status-banner-success">{t.dashboard.billingSuccess}</div>
-      )}
-
-      {resolvedSearchParams.billing === "cancelled" && (
-        <div className="np-status-banner np-status-banner-warning">{t.dashboard.billingCancelled}</div>
       )}
 
       <div className="space-y-6">

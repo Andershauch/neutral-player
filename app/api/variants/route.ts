@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getOrgContextForContentEdit } from "@/lib/authz";
-import { assertLimit } from "@/lib/plan-limits";
 import { buildRateLimitKey, checkRateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
@@ -22,14 +21,6 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     const { embedId, groupId, lang, title } = body;
-    const limitCheck = await assertLimit(orgCtx.orgId, "variants");
-    if (!limitCheck.ok) {
-      return NextResponse.json(
-        { error: limitCheck.error, code: limitCheck.code, limit: limitCheck.limit, used: limitCheck.used },
-        { status: 402 }
-      );
-    }
-
     let targetGroupId = groupId;
 
     if (!targetGroupId && embedId) {

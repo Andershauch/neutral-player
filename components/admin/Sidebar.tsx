@@ -51,7 +51,6 @@ export default function Sidebar() {
       items: [
         { name: "Team", href: "/admin/team", isActive: pathname === "/admin/team" || pathname === "/admin/users" },
         { name: "Profil", href: "/admin/profile", isActive: pathname === "/admin/profile" || pathname.startsWith("/admin/profile/") },
-        { name: "Billing", href: "/admin/billing", isActive: pathname === "/admin/billing" },
       ],
     },
   ];

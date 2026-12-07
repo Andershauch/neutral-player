@@ -10,7 +10,7 @@ interface NextStepCardProps {
 /// Den ene visning af "hvor er jeg, og hvad gør jeg nu".
 /// Bruges på setup, dashboard og i projekt-editoren, så nummereringen er ens overalt.
 export default function NextStepCard({ activation, variant = "full" }: NextStepCardProps) {
-  const { steps, nextStep, completedCount, totalCount, progressPercent, plan } = activation;
+  const { steps, nextStep, completedCount, totalCount, progressPercent } = activation;
 
   if (!nextStep) {
     return null;
@@ -31,13 +31,6 @@ export default function NextStepCard({ activation, variant = "full" }: NextStepC
           {nextStep.actionLabel}
         </Link>
       </div>
-
-      {plan.isTrial && plan.trialDaysLeft !== null ? (
-        <p className="mt-4 text-xs font-semibold text-amber-700">
-          Prøveperiode: {plan.trialDaysLeft} {plan.trialDaysLeft === 1 ? "dag" : "dage"} tilbage. Afspilleren viser et
-          vandmærke, indtil I vælger en plan.
-        </p>
-      ) : null}
 
       <div className="mt-5 space-y-2">
         <div className="h-2 overflow-hidden rounded-full bg-gray-100">
