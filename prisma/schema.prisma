@@ -19,11 +19,8 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  organizations                  OrganizationUser[]
-  invitesSent                    Invite[]               @relation("InvitesSent")
-  marketingPageVersionsCreated   MarketingPageVersion[] @relation("MarketingPageVersionCreatedBy")
-  marketingPageVersionsPublished MarketingPageVersion[] @relation("MarketingPageVersionPublishedBy")
-  marketingAssetsUploaded        MarketingAsset[]       @relation("MarketingAssetUploadedBy")
+  organizations OrganizationUser[]
+  invitesSent   Invite[]           @relation("InvitesSent")
 }
 
 model Organization {
@@ -33,87 +30,32 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Offentlige kunder betaler via EAN/NemHandel-faktura frem for kort.
-  billingMethod       String  @default("card") // "card" | "invoice"
-  eanNumber           String?
-  cvrNumber           String?
-  billingContactName  String?
-  billingContactEmail String?
-  billingReference    String? // rekvisitions-/PO-nummer krævet af mange kommuner
-
-  users               OrganizationUser[]
-  invites             Invite[]
-  subscriptions       Subscription[]
-  stripeWebhookEvents StripeWebhookEvent[]
-  muxWebhookEvents    MuxWebhookEvent[]
-  embeds              Embed[]
-  groups              Group[]
-  variants            Variant[]
-  auditLogs           AuditLog[]
-  themes              OrganizationTheme[]
-  usageMonths         UsageMonth[]
-  invoiceRequests     InvoiceRequest[]
-  variantSubtitles    VariantSubtitle[]
-  activation          OrganizationActivation?
+  users            OrganizationUser[]
+  invites          Invite[]
+  muxWebhookEvents MuxWebhookEvent[]
+  embeds           Embed[]
+  groups           Group[]
+  variants         Variant[]
+  auditLogs        AuditLog[]
+  themes           OrganizationTheme[]
+  variantSubtitles VariantSubtitle[]
+  activation       OrganizationActivation?
 }
 
 /// Aktiveringsryggraden: én kilde til hvor organisationen er i sin rejse.
-/// Erstatter udledning fra AuditLog, så tilstand kan bære "sprunget over" og valgt plan.
+/// Erstatter udledning fra AuditLog, så tilstand kan bære "sprunget over".
 model OrganizationActivation {
-  id             String    @id @default(cuid())
-  organizationId String    @unique
-  intendedPlan   String? // plan valgt før betaling, båret gennem register -> setup -> checkout
-  projectCreated DateTime?
+  id              String    @id @default(cuid())
+  organizationId  String    @unique
+  projectCreated  DateTime?
   variantUploaded DateTime?
-  embedCopied    DateTime?
-  dismissedAt    DateTime?
-  completedAt    DateTime?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  embedCopied     DateTime?
+  dismissedAt     DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-}
-
-/// Månedlig forbrugsrollup. Leveringsminutter er et estimat (afspilningsstart x varighed)
-/// indtil Mux Data-afstemning er koblet på.
-model UsageMonth {
-  id              String   @id @default(cuid())
-  organizationId  String
-  yearMonth       String // "2026-08"
-  playStarts      Int      @default(0)
-  deliveryMinutes Int      @default(0)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@unique([organizationId, yearMonth])
-  @@index([organizationId])
-}
-
-/// Fakturaanmodning for offentlige kunder (EAN/NemHandel).
-/// Abonnementet aktiveres af intern admin når fakturaen er godkendt.
-model InvoiceRequest {
-  id                  String    @id @default(cuid())
-  organizationId      String
-  plan                String
-  status              String    @default("pending") // pending | approved | rejected
-  eanNumber           String
-  cvrNumber           String?
-  billingContactName  String?
-  billingContactEmail String
-  billingReference    String?
-  note                String?
-  requestedByUserId   String?
-  handledByUserId     String?
-  handledAt           DateTime?
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@index([organizationId])
-  @@index([status])
 }
 
 model Invite {
@@ -150,36 +92,6 @@ model OrganizationUser {
   @@unique([userId])
   @@index([organizationId])
   @@index([userId])
-}
-
-model Subscription {
-  id                   String    @id @default(cuid())
-  organizationId       String
-  plan                 String    @default("free")
-  status               String    @default("inactive")
-  stripeCustomerId     String?   @unique
-  stripeSubscriptionId String?   @unique
-  currentPeriodEnd     DateTime?
-  trialEndsAt          DateTime?
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@index([organizationId])
-}
-
-model StripeWebhookEvent {
-  id             String    @id @default(cuid())
-  organizationId String?
-  stripeEventId  String    @unique
-  type           String
-  processedAt    DateTime?
-  createdAt      DateTime  @default(now())
-
-  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
-
-  @@index([organizationId])
 }
 
 model MuxWebhookEvent {
@@ -226,24 +138,24 @@ model Group {
 }
 
 model Variant {
-  id             String   @id @default(cuid())
-  title          String?
-  lang           String   @default("da")
-  sortOrder      Int      @default(0)
-  muxUploadId    String?
-  muxPlaybackId  String?
-  muxAssetId     String?
-  posterFrameUrl String?
-  dreamBrokerUrl String?
-  // Varighed fra Mux. Grundlaget for lager- og leveringsgrænser, da Mux fakturerer pr. minut.
+  id              String   @id @default(cuid())
+  title           String?
+  lang            String   @default("da")
+  sortOrder       Int      @default(0)
+  muxUploadId     String?
+  muxPlaybackId   String?
+  muxAssetId      String?
+  posterFrameUrl  String?
+  dreamBrokerUrl  String?
+  // Duration reported by Mux.
   durationSeconds Int?
   // Accessible text version (see lib/transcript.ts). Only whitelisted fields are stored.
-  transcript     Json?
-  views          Int      @default(0)
-  groupId        String
-  organizationId String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  transcript      Json?
+  views           Int      @default(0)
+  groupId         String
+  organizationId  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   group        Group             @relation(fields: [groupId], references: [id], onDelete: Cascade)
   organization Organization?     @relation(fields: [organizationId], references: [id], onDelete: SetNull)
@@ -315,71 +227,4 @@ model OrganizationTheme {
   @@unique([organizationId, scope, version])
   @@index([organizationId])
   @@index([scope, status])
-}
-
-model MarketingPage {
-  id                 String   @id @default(cuid())
-  key                String   @unique
-  title              String
-  description        String?
-  activeDraftId      String?  @unique
-  publishedVersionId String?  @unique
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
-
-  versions         MarketingPageVersion[]
-  activeDraft      MarketingPageVersion?  @relation("MarketingPageActiveDraft", fields: [activeDraftId], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  publishedVersion MarketingPageVersion?  @relation("MarketingPagePublishedVersion", fields: [publishedVersionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
-
-  @@index([key])
-}
-
-model MarketingPageVersion {
-  id                String    @id @default(cuid())
-  marketingPageId   String
-  version           Int
-  status            String    @default("draft")
-  schemaVersion     Int       @default(1)
-  content           Json
-  changeSummary     String?
-  createdByUserId   String?
-  publishedByUserId String?
-  publishedAt       DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-
-  marketingPage   MarketingPage  @relation(fields: [marketingPageId], references: [id], onDelete: Cascade)
-  createdByUser   User?          @relation("MarketingPageVersionCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
-  publishedByUser User?          @relation("MarketingPageVersionPublishedBy", fields: [publishedByUserId], references: [id], onDelete: SetNull)
-  activeDraftFor  MarketingPage? @relation("MarketingPageActiveDraft")
-  publishedFor    MarketingPage? @relation("MarketingPagePublishedVersion")
-
-  @@unique([marketingPageId, version])
-  @@index([marketingPageId, status])
-  @@index([marketingPageId, publishedAt])
-  @@index([createdByUserId])
-  @@index([publishedByUserId])
-}
-
-model MarketingAsset {
-  id               String   @id @default(cuid())
-  key              String   @unique
-  kind             String   @default("image")
-  fileName         String
-  storageKey       String
-  url              String
-  mimeType         String
-  altText          String?
-  title            String?
-  width            Int?
-  height           Int?
-  metadata         Json?
-  uploadedByUserId String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-
-  uploadedByUser User? @relation("MarketingAssetUploadedBy", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
-
-  @@index([kind])
-  @@index([uploadedByUserId])
 }
