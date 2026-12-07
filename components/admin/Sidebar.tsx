@@ -172,27 +172,6 @@ export default function Sidebar() {
             </div>
           </Link>
 
-          <div className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4 space-y-3">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-gray-500">Hjælp</h3>
-            <p className="text-[11px] leading-relaxed text-gray-500">Spørgsmål om setup, domæner eller billing?</p>
-            <div className="flex gap-2">
-              <Link
-                href="/faq"
-                onClick={() => setIsOpen(false)}
-                className="flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-white text-[10px] font-black uppercase tracking-widest text-gray-600 hover:bg-gray-50 text-center"
-              >
-                FAQ
-              </Link>
-              <Link
-                href="/contact"
-                onClick={() => setIsOpen(false)}
-                className="flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-white text-[10px] font-black uppercase tracking-widest text-gray-600 hover:bg-gray-50 text-center"
-              >
-                Kontakt
-              </Link>
-            </div>
-          </div>
-
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
             className="w-full px-5 py-4 text-left text-sm font-black uppercase tracking-[0.08em] text-red-500 rounded-2xl border border-gray-100 bg-white hover:bg-red-50 hover:border-red-100 transition-all active:scale-95"

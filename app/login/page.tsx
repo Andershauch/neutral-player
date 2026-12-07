@@ -58,33 +58,8 @@ function LoginContent() {
               <p className="np-form-kicker">Log ind</p>
               <h1 className="np-form-title">Vend tilbage til dashboard, embeds og næste skridt.</h1>
               <p className="np-form-copy">
-                Login skal føles som en fortsættelse af marketingoplevelsen. Derfor holder vi samme tone, samme
-                overflader og samme fokus på at få dig hurtigt videre.
+                Log ind med den konto, en administrator har oprettet til dig, eller med den email, du er inviteret med.
               </p>
-            </div>
-
-            <div className="np-section-card-muted">
-              <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-500">Typisk når du logger ind</p>
-              <ul className="mt-4 np-system-list">
-                <li>Du fortsætter arbejdet i eksisterende projekter og varianter.</li>
-                <li>Du accepterer en invitation eller går videre til team- og billing-flow.</li>
-                <li>Du vender tilbage efter planvalg, verificering eller supportdialog.</li>
-              </ul>
-            </div>
-
-            <div className="np-data-strip">
-              <div className="np-data-chip">
-                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-500">Har du ikke en konto?</p>
-                <p className="mt-2 text-sm font-semibold text-gray-900">Gå til planer eller opret konto først.</p>
-              </div>
-              <div className="np-data-chip">
-                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-500">Inviteret?</p>
-                <p className="mt-2 text-sm font-semibold text-gray-900">Vi sender dig videre til den rigtige invite-side efter login.</p>
-              </div>
-              <div className="np-data-chip">
-                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-500">Brug for hjælp?</p>
-                <p className="mt-2 text-sm font-semibold text-gray-900">Kontakt os hvis adgang, setup eller planvalg driller.</p>
-              </div>
             </div>
           </aside>
 
@@ -163,12 +138,16 @@ function LoginContent() {
 
             <div className="border-t border-gray-50 pt-6 text-center">
               <p className="text-[11px] font-bold uppercase tracking-tight text-gray-400">{t.login.missingAccount}</p>
-              <Link
-                href={invite ? `/register?invite=${encodeURIComponent(invite)}` : "/pricing"}
-                className="mt-2 inline-block text-xs font-black uppercase tracking-widest text-blue-600 hover:text-blue-700"
-              >
-                {t.login.buyOrCreate}
-              </Link>
+              {invite ? (
+                <Link
+                  href={`/register?invite=${encodeURIComponent(invite)}`}
+                  className="mt-2 inline-block text-xs font-black uppercase tracking-widest text-blue-600 hover:text-blue-700"
+                >
+                  {t.login.buyOrCreate}
+                </Link>
+              ) : (
+                <p className="mt-2 text-xs font-semibold text-gray-500">Bed en administrator om en invitation.</p>
+              )}
               <div className="mt-3">
                 <Link href="/" className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-gray-600">
                   {t.login.backToFrontpage}
