@@ -1,0 +1,55 @@
+# For Coolify ("Docker Compose" resource): the same as docker-compose.yml, but
+# without Caddy, because Coolify's own proxy handles the domain and HTTPS.
+# In Coolify: give the "app" service your domain (port 3000) and set
+# PUBLIC_URL, POSTGRES_PASSWORD and NEXTAUTH_SECRET under Environment Variables.
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:?}@db:5432/app
+      DIRECT_DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@db:5432/app
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?}
+      NEXTAUTH_URL: ${PUBLIC_URL:?}
+      TZ: ${TZ:-Europe/Copenhagen}
+    expose:
+      - "3000"
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: app
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backup:
+    build: ./docker/backup
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: app
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: app
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      TZ: ${TZ:-Europe/Copenhagen}
+    volumes:
+      - ./backups:/backups
+
+volumes:
+  db-data:
