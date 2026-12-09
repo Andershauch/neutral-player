@@ -39,7 +39,7 @@ test("admin saves Mux credentials encrypted on the settings page", async ({ page
 
     await page.getByLabel("Mux token ID").fill(`e2e-token-${suffix}`);
     await page.getByLabel("Mux token secret").fill(`e2e-secret-${suffix}`);
-    await page.getByRole("button", { name: "Gem" }).click();
+    await page.getByRole("button", { name: "Gem", exact: true }).click();
     await expect(page.getByText("Indstillingerne er gemt.")).toBeVisible();
     await expect(page.getByText("Gemt her i appen").first()).toBeVisible();
 
