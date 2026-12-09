@@ -6,7 +6,8 @@ import { hash } from "bcryptjs";
 const hasDatabaseUrl = Boolean(process.env.DATABASE_URL);
 const prisma = hasDatabaseUrl ? new PrismaClient() : null;
 const TEST_PASSWORD = "Password123!";
-const ENTERPRISE_PRIMARY = "#ff6b00";
+// Dark enough for white button text (WCAG 2.1 AA); lighter themes cannot be saved.
+const ENTERPRISE_PRIMARY = "#c2410c";
 
 const ENTERPRISE_THEME_TOKENS = {
   colors: {
@@ -16,7 +17,7 @@ const ENTERPRISE_THEME_TOKENS = {
     muted: "#9a3412",
     line: "#fdba74",
     primary: ENTERPRISE_PRIMARY,
-    primaryStrong: "#ea580c",
+    primaryStrong: "#9a3412",
     successBg: "#ecfdf5",
     successFg: "#047857",
     warningBg: "#fffbeb",
@@ -38,8 +39,8 @@ const ENTERPRISE_THEME_TOKENS = {
   player: {
     playButtonBg: "rgba(255, 107, 0, 0.28)",
     playButtonBorder: "#ff6b00",
-    playButtonHoverBg: "#ea580c",
-    playButtonHoverBorder: "#ea580c",
+    playButtonHoverBg: "#9a3412",
+    playButtonHoverBorder: "#9a3412",
     playButtonShadow: "0 8px 24px rgba(255, 107, 0, 0.35)",
   },
 };
@@ -81,7 +82,7 @@ test.describe("Branding E2E flows", () => {
           timeout: 10_000,
           intervals: [250, 500, 1_000],
         })
-        .toBe("#ea580c");
+        .toBe("#9a3412");
 
       // The embed player is CustomMuxPlayer (a plain <mux-video> with a hand-built,
       // light-DOM control bar) — not mux-player-react's media-chrome skin, which is
