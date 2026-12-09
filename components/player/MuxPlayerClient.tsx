@@ -126,7 +126,9 @@ export default function MuxPlayerClient({
   // `:hover`, because Tailwind's hover variants only apply when the device reports
   // `(hover: hover)`, which some touch laptops and remote desktops do not.
   const [pointerInside, setPointerInside] = useState(false);
-  const languageControlsVisible = showControls || pointerInside;
+  // Keyboard focus on a language button keeps the buttons visible (WCAG 2.4.7).
+  const [focusInLanguages, setFocusInLanguages] = useState(false);
+  const languageControlsVisible = showControls || pointerInside || focusInLanguages;
   const [playerError, setPlayerError] = useState<string | null>(null);
   const [isVariantLoading, setIsVariantLoading] = useState(false);
   const [playedVariantMap, setPlayedVariantMap] = useState<Record<string, boolean>>({});
@@ -226,7 +228,7 @@ export default function MuxPlayerClient({
       onPointerLeave={() => setPointerInside(false)}
     >
       {playerError ? (
-        <div className="text-white/80 text-sm px-6 text-center">Videoen kunne ikke afspilles lige nu. Prøv igen om et øjeblik.</div>
+        <div role="status" className="text-white/80 text-sm px-6 text-center">Videoen kunne ikke afspilles lige nu. Prøv igen om et øjeblik.</div>
       ) : (
         <CustomMuxPlayer
           key={activeVariant.id}
@@ -270,7 +272,7 @@ export default function MuxPlayerClient({
       )}
 
       {!playerError && isVariantLoading && (
-        <div className="absolute inset-0 z-20 flex items-start justify-center pt-10 md:pt-14 bg-black/25 pointer-events-none">
+        <div role="status" className="absolute inset-0 z-20 flex items-start justify-center pt-10 md:pt-14 bg-black/25 pointer-events-none">
           <div className="rounded-full bg-black/70 text-white text-[11px] font-bold uppercase tracking-widest px-4 py-2">
             Skifter variant...
           </div>
@@ -279,6 +281,12 @@ export default function MuxPlayerClient({
 
       {allVariants.length > 1 && (
         <div
+          role="group"
+          aria-label="Vælg sprog"
+          onFocus={() => setFocusInLanguages(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusInLanguages(false);
+          }}
           className={`
           absolute z-10 transition-all duration-500 ease-in-out pointer-events-none
           ${languageColumnFits ? "md:left-auto md:right-2.5 md:top-1/2 md:-translate-y-1/2 md:flex-col md:gap-3 md:bottom-auto md:px-1.5 md:py-1.5" : ""}
@@ -286,7 +294,7 @@ export default function MuxPlayerClient({
           ${languageControlsVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}
         `}
         >
-          <p className={`hidden ${languageColumnFits ? "md:block" : ""} text-[9px] text-white/40 font-black uppercase tracking-widest vertical-text mb-2 text-center select-none`}>
+          <p className={`hidden ${languageColumnFits ? "md:block" : ""} text-[9px] text-white/75 font-black uppercase tracking-widest vertical-text mb-2 text-center select-none`}>
             Lyd
           </p>
 
@@ -304,15 +312,16 @@ export default function MuxPlayerClient({
               <button
                 type="button"
                 lang={v.lang}
-                aria-label={LANGUAGE_NAMES[v.lang] || v.title || v.lang.toUpperCase()}
+                // The visible code is part of the name (WCAG 2.5.3), after the language's own name.
+                aria-label={`${LANGUAGE_NAMES[v.lang] || v.title || v.lang.toUpperCase()}, ${v.lang.toUpperCase()}`}
                 aria-pressed={activeVariant.id === v.id}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleVariantSelect(v);
                 }}
                 className={`
-                  w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-[10px] font-black transition-all duration-300 backdrop-blur-md border
-                  ${activeVariant.id === v.id ? "bg-white text-black border-white shadow-lg scale-110" : "bg-black/40 text-white/70 border-white/10 hover:bg-white/20 active:scale-90"}
+                  w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-[10px] font-black transition-all duration-300 backdrop-blur-md border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
+                  ${activeVariant.id === v.id ? "bg-white text-black border-white shadow-lg scale-110" : "bg-black/60 text-white border-white/30 hover:bg-white/20 active:scale-90"}
                 `}
               >
                 {v.lang.toUpperCase()}

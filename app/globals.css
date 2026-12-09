@@ -907,9 +907,16 @@ h6 {
     outline-offset: 2px;
   }
 
+  /* Active states are white with dark content, whatever the customer's accent colour,
+     so text and icons always keep enough contrast (WCAG 1.4.3 / 1.4.11). */
   .np-custom-player-button-active {
-    background: var(--np-player-accent);
+    background: #ffffff;
     border-color: transparent;
+  }
+
+  .np-custom-player-center-play:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
   }
 
   .np-custom-player-menu {
@@ -921,7 +928,7 @@ h6 {
   }
 
   .np-custom-player-menu-item-active {
-    background: var(--np-player-accent);
+    background: #ffffff;
   }
 
   .np-custom-player-range {

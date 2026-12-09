@@ -116,6 +116,9 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<(HTMLVideoElement & { requestPictureInPicture?: () => Promise<unknown> }) | null>(null);
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const controlsRef = useRef<HTMLDivElement | null>(null);
+  const captionsButtonRef = useRef<HTMLButtonElement | null>(null);
+  const speedButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const [playing, setPlaying] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
@@ -161,7 +164,9 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
       setShowControls((visible) => {
         // Vis dem ikke skjules, mens en menu er aaben, eller videoen er sat paa pause —
         // ellers forsvinder knapperne mens brugeren stadig kigger paa dem.
-        if (captionsMenuOpen || speedMenuOpen || !videoRef.current || videoRef.current.paused) {
+        // Keyboard focus inside the bar keeps it visible too (WCAG 2.4.7: focus must be visible).
+        const focusInBar = Boolean(controlsRef.current?.contains(document.activeElement));
+        if (captionsMenuOpen || speedMenuOpen || focusInBar || !videoRef.current || videoRef.current.paused) {
           return visible;
         }
         return false;
@@ -386,18 +391,34 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
     video.muted = value === 0;
   };
 
-  const selectCaption = (index: number | null) => {
+  const selectCaption = (index: number | null, returnFocus = false) => {
     captionOptions.forEach((option, i) => {
       option.track.mode = index === i ? "showing" : "disabled";
     });
     setActiveCaptionIndex(index);
     setCaptionsMenuOpen(false);
+    if (returnFocus) captionsButtonRef.current?.focus();
   };
 
   const selectPlaybackRate = (rate: number) => {
     const video = videoRef.current;
     if (video) video.playbackRate = rate;
     setSpeedMenuOpen(false);
+    speedButtonRef.current?.focus();
+  };
+
+  /// Escape closes an open menu and puts focus back on its button.
+  const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    if (captionsMenuOpen) {
+      setCaptionsMenuOpen(false);
+      captionsButtonRef.current?.focus();
+    }
+    if (speedMenuOpen) {
+      setSpeedMenuOpen(false);
+      speedButtonRef.current?.focus();
+    }
   };
 
   const togglePip = async () => {
@@ -474,9 +495,10 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
   return (
     <div
       ref={containerRef}
-      className={`np-custom-player relative h-full w-full overflow-hidden bg-black outline-none ${className || ""}`}
+      className={`np-custom-player relative h-full w-full overflow-hidden bg-black outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${className || ""}`}
       onMouseMove={revealControls}
       onClick={() => revealControls()}
+      onFocus={revealControls}
       onKeyDown={handleContainerKeyDown}
       tabIndex={0}
       role="group"
@@ -534,6 +556,8 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
           showControls ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={handleMenuKeyDown}
+        ref={controlsRef}
       >
         <div className="relative flex h-3 items-center">
           <div className="absolute inset-x-0 h-1 rounded-full bg-white/25" />
@@ -550,6 +574,7 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
             value={currentTime}
             onChange={(e) => handleSeekInput(Number(e.target.value))}
             aria-label="Spol i videoen"
+            aria-valuetext={`${formatPlayerTime(currentTime)} af ${formatPlayerTime(duration)}`}
             className="np-custom-player-range np-custom-player-seek relative z-10 h-3 w-full cursor-pointer appearance-none bg-transparent"
           />
         </div>
@@ -580,6 +605,7 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
             value={muted ? 0 : volume}
             onChange={(e) => handleVolumeInput(Number(e.target.value))}
             aria-label="Lydstyrke"
+            aria-valuetext={`${Math.round((muted ? 0 : volume) * 100)} %`}
             className="np-custom-player-range np-custom-player-volume hidden h-3 w-16 cursor-pointer appearance-none bg-transparent sm:block"
           />
 
@@ -587,26 +613,12 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
 
           {captionOptions.length > 0 && (
             <div className="relative">
-              {captionsMenuOpen && (
-                <div
-                  role="menu"
-                  className="np-custom-player-menu absolute bottom-full right-0 mb-2 min-w-[9rem] rounded-xl p-1 text-xs"
-                >
-                  <MenuItem label="Fra" checked={activeCaptionIndex === null} onClick={() => selectCaption(null)} />
-                  {captionOptions.map((option, index) => (
-                    <MenuItem
-                      key={`${option.language}-${index}`}
-                      label={option.label}
-                      checked={activeCaptionIndex === index}
-                      onClick={() => selectCaption(index)}
-                    />
-                  ))}
-                </div>
-              )}
               <ControlButton
+                ref={captionsButtonRef}
                 label="Undertekster"
                 active={activeCaptionIndex !== null}
                 aria-expanded={captionsMenuOpen}
+                aria-controls={`${variantId}-captions-menu`}
                 onClick={() => {
                   setSpeedMenuOpen(false);
                   setCaptionsMenuOpen((v) => !v);
@@ -614,20 +626,36 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
               >
                 <CaptionsIcon />
               </ControlButton>
+              {/* After the button in the DOM, so Tab goes from the button into the choices. */}
+              {captionsMenuOpen && (
+                <div
+                  id={`${variantId}-captions-menu`}
+                  role="group"
+                  aria-label="Undertekster"
+                  className="np-custom-player-menu absolute bottom-full right-0 mb-2 min-w-[9rem] rounded-xl p-1 text-xs"
+                >
+                  <MenuItem label="Fra" checked={activeCaptionIndex === null} onClick={() => selectCaption(null, true)} />
+                  {captionOptions.map((option, index) => (
+                    <MenuItem
+                      key={`${option.language}-${index}`}
+                      label={option.label}
+                      lang={option.language || undefined}
+                      checked={activeCaptionIndex === index}
+                      onClick={() => selectCaption(index, true)}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
           <div className="relative">
-            {speedMenuOpen && (
-              <div role="menu" className="np-custom-player-menu absolute bottom-full right-0 mb-2 min-w-[6rem] rounded-xl p-1 text-xs">
-                {PLAYBACK_RATES.map((rate) => (
-                  <MenuItem key={rate} label={`${rate}x`} checked={playbackRate === rate} onClick={() => selectPlaybackRate(rate)} />
-                ))}
-              </div>
-            )}
             <ControlButton
-              label="Afspilningshastighed"
+              ref={speedButtonRef}
+              // The visible "1x" is part of the name (WCAG 2.5.3, label in name).
+              label={`Afspilningshastighed ${playbackRate}x`}
               aria-expanded={speedMenuOpen}
+              aria-controls={`${variantId}-speed-menu`}
               onClick={() => {
                 setCaptionsMenuOpen(false);
                 setSpeedMenuOpen((v) => !v);
@@ -635,6 +663,18 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
             >
               <span className="text-[11px] font-black">{playbackRate}x</span>
             </ControlButton>
+            {speedMenuOpen && (
+              <div
+                id={`${variantId}-speed-menu`}
+                role="group"
+                aria-label="Afspilningshastighed"
+                className="np-custom-player-menu absolute bottom-full right-0 mb-2 min-w-[6rem] rounded-xl p-1 text-xs"
+              >
+                {PLAYBACK_RATES.map((rate) => (
+                  <MenuItem key={rate} label={`${rate}x`} checked={playbackRate === rate} onClick={() => selectPlaybackRate(rate)} />
+                ))}
+              </div>
+            )}
           </div>
 
           {pipSupported && (
@@ -654,20 +694,18 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
 
 export default CustomMuxPlayer;
 
-function ControlButton({
-  label,
-  onClick,
-  children,
-  active,
-  ...rest
-}: {
-  label: string;
-  onClick: () => void;
-  children: React.ReactNode;
-  active?: boolean;
-} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+const ControlButton = forwardRef<
+  HTMLButtonElement,
+  {
+    label: string;
+    onClick: () => void;
+    children: React.ReactNode;
+    active?: boolean;
+  } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick">
+>(function ControlButton({ label, onClick, children, active, ...rest }, ref) {
   return (
     <button
+      ref={ref}
       type="button"
       aria-label={label}
       title={label}
@@ -675,30 +713,31 @@ function ControlButton({
         e.stopPropagation();
         onClick();
       }}
-      className={`np-custom-player-button flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition-colors ${
-        active ? "np-custom-player-button-active" : ""
+      className={`np-custom-player-button flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+        active ? "np-custom-player-button-active text-black" : "text-white"
       }`}
       {...rest}
     >
       {children}
     </button>
   );
-}
+});
 
-function MenuItem({ label, checked, onClick }: { label: string; checked: boolean; onClick: () => void }) {
+function MenuItem({ label, checked, onClick, lang }: { label: string; checked: boolean; onClick: () => void; lang?: string }) {
   return (
     <button
       type="button"
-      role="menuitemradio"
-      aria-checked={checked}
+      lang={lang}
+      aria-pressed={checked}
       onClick={(e) => {
         e.stopPropagation();
         onClick();
       }}
-      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-semibold text-white hover:bg-white/15 ${
-        checked ? "np-custom-player-menu-item-active" : ""
+      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${
+        checked ? "np-custom-player-menu-item-active text-black" : "text-white hover:bg-white/15"
       }`}
     >
+      <span aria-hidden="true" className="w-3">{checked ? "✓" : ""}</span>
       {label}
     </button>
   );
