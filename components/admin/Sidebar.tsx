@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
+import { BrandName } from "@/components/BrandingProvider";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -60,7 +61,7 @@ export default function Sidebar() {
     <>
       <div className="md:hidden flex items-center justify-between bg-white/80 backdrop-blur-md border-b border-gray-100 px-6 py-4 fixed top-0 left-0 right-0 z-50">
         <h2 className="text-xl font-black tracking-tighter uppercase italic">
-          Neutral<span className="text-blue-600">.</span>
+          <BrandName />
         </h2>
         <button
           onClick={() => setIsOpen(!isOpen)}
@@ -88,7 +89,7 @@ export default function Sidebar() {
       >
         <div className="p-8 hidden md:block">
           <h2 className="text-2xl font-black tracking-tighter text-gray-900 uppercase italic">
-            Neutral<span className="text-blue-600">.</span>
+            <BrandName />
           </h2>
         </div>
 

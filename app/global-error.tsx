@@ -44,7 +44,7 @@ export default function GlobalError({
               color: "#6b7280",
             }}
           >
-            Neutralplayer
+            Fejl
           </p>
           <h1
             style={{

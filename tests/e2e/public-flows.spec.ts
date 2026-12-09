@@ -2,7 +2,11 @@ import { expect, test } from "@playwright/test";
 
 test("login page shows oauth and credentials options", async ({ page }) => {
   await page.goto("/login");
-  await expect(page.getByRole("link", { name: /Neutral/i })).toBeVisible();
+  // White-label: the header shows the organisation's name, never the product name.
+  const brandLink = page.getByRole("banner").getByRole("link").first();
+  await expect(brandLink).toBeVisible();
+  await expect(brandLink).not.toHaveText(/neutral/i);
+  await expect(page).not.toHaveTitle(/neutral/i);
   await expect(page.getByRole("button", { name: "Google" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Log ind/i })).toBeVisible();
 });

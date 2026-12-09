@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { BrandName } from "@/components/BrandingProvider";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm space-y-10">
         <div className="text-center">
           <h2 className="text-3xl font-black tracking-tighter text-gray-900 uppercase">
-            Neutral<span className="text-blue-600">.</span>
+            <BrandName />
           </h2>
           <p className="mt-3 text-sm font-medium text-gray-500 uppercase tracking-widest">Log ind</p>
         </div>

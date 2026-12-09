@@ -8,6 +8,7 @@ import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import PublicSiteHeader from "@/components/public/PublicSiteHeader";
 import PublicPageShell from "@/components/public/PublicPageShell";
 import { getMessages } from "@/lib/i18n/messages";
+import { BrandName } from "@/components/BrandingProvider";
 
 function LoginContent() {
   const t = getMessages("da");
@@ -66,7 +67,7 @@ function LoginContent() {
           <div className="np-form-card space-y-8 ring-1 ring-blue-50">
             <div className="text-center">
               <h2 className="text-3xl font-black uppercase tracking-tighter text-gray-900">
-                Neutral<span className="text-blue-600">.</span>
+                <BrandName />
               </h2>
               <p className="mt-2 text-xs font-black uppercase tracking-[0.2em] text-gray-400">{t.login.heading}</p>
             </div>

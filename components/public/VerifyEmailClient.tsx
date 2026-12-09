@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { BrandName } from "@/components/BrandingProvider";
 
 interface VerifyEmailClientProps {
   token?: string;
@@ -66,7 +67,7 @@ export default function VerifyEmailClient({ token }: VerifyEmailClientProps) {
       <div className="np-form-card space-y-5">
         <div className="text-center">
           <h2 className="text-3xl font-black uppercase tracking-tighter text-gray-900">
-            Neutral<span className="text-blue-600">.</span>
+            <BrandName />
           </h2>
           <p className="mt-2 text-xs font-black uppercase tracking-[0.2em] text-gray-400">Bekræft email</p>
         </div>
