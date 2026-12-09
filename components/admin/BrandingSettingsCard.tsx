@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ThemeTokens } from "@/lib/theme-schema";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import FormField from "@/components/ui/FormField";
+import { findThemeContrastProblems } from "@/lib/contrast";
 
 type BrandingApiResponse = {
   defaultTokens: ThemeTokens;
@@ -87,6 +88,8 @@ export default function BrandingSettingsCard({
 
   const isReadOnly = !canManageBranding;
   const isCustomerLimited = editorMode === "customer_limited";
+
+  const contrastProblems = useMemo(() => (tokens ? findThemeContrastProblems(tokens) : []), [tokens]);
 
   const previewStyle = useMemo(() => {
     if (!tokens) return undefined;
@@ -291,6 +294,20 @@ export default function BrandingSettingsCard({
             ) : null}
           </div>
 
+          {contrastProblems.length > 0 ? (
+            <div role="status" className="np-status-banner np-status-banner-warning space-y-1">
+              <p className="font-bold">For lav kontrast til WCAG 2.1 AA:</p>
+              <ul className="list-disc space-y-0.5 pl-5">
+                {contrastProblems.map((problem) => (
+                  <li key={problem.label}>
+                    {problem.label}: {problem.ratio.toLocaleString("da-DK")}:1 (skal være mindst {problem.required.toLocaleString("da-DK")}:1)
+                  </li>
+                ))}
+              </ul>
+              <p>Du kan godt gemme, men teksten bliver svær at læse for nogle brugere.</p>
+            </div>
+          ) : null}
+
           <div className="grid gap-3 md:grid-cols-4">
             <ColorField label="Play BG" value={tokens.player.playButtonBg} onChange={(v) => updatePlayer("playButtonBg", v)} disabled={isReadOnly} />
             <ColorField label="Play Border" value={tokens.player.playButtonBorder} onChange={(v) => updatePlayer("playButtonBorder", v)} disabled={isReadOnly} />
@@ -416,15 +433,17 @@ function ColorField({
   return (
     <label className="space-y-1">
       <span className="text-[11px] font-black uppercase tracking-widest text-gray-500">{label}</span>
-      <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-2 py-2">
+      <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-2 py-2 focus-within:ring-2 focus-within:ring-blue-500">
         <input
           type="color"
+          aria-label={`${label} (farvevælger)`}
           value={toColorValue(value)}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
           className="h-8 w-10 rounded-md border border-gray-200 bg-transparent p-0"
         />
         <input
+          aria-label={`${label} (hex-kode)`}
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
