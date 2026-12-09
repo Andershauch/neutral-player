@@ -58,4 +58,25 @@ describe("API route contracts", () => {
       expect(source, file).not.toContain("process.env.MUX_");
     }
   });
+
+  it("sends mail only through lib/mail", () => {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(path.join(process.cwd(), dir), { withFileTypes: true })) {
+        const rel = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(rel);
+        else if (/\.(ts|tsx)$/.test(entry.name)) files.push(rel);
+      }
+    };
+    walk("app");
+    walk("lib");
+
+    for (const file of files) {
+      if (file.split(path.sep).join("/").startsWith("lib/mail/")) continue;
+      const source = read(file);
+      expect(source, file).not.toContain("api.resend.com");
+      expect(source, file).not.toContain("RESEND_API_KEY");
+      expect(source, file).not.toMatch(/from "nodemailer"/);
+    }
+  });
 });

@@ -13,6 +13,7 @@ describe("validateSetupInput", () => {
         email: "admin@eksempel.dk",
         password: valid.password,
         video: { tokenId: undefined, tokenSecret: undefined, webhookSecret: undefined },
+        mail: { provider: "none" },
       },
     });
   });
