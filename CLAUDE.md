@@ -34,6 +34,7 @@ Change rules (fra `default-design-rules.md`, gælder generelt):
 - `lib/embed-access.ts` — domænetjek for `/embed/[id]` (offentlige og interne projekter). `lib/video/internal-playback.ts` og `lib/video/playback-tokens.ts` — signerede, kortlivede afspilningslinks til interne projekter.
 - `lib/settings` — installationsindstillinger i `AppSetting` (hemmeligheder krypteret, nøgle afledt af `NEXTAUTH_SECRET`).
 - `lib/mail` — al mail går gennem `sendMail` (Resend eller SMTP, valgfrit). Kald aldrig Resend eller nodemailer direkte; automatiske tests må ikke sende rigtig mail.
+- `lib/branding.ts` — installationens navn og valget om produktnavnet (white-label). Klientkomponenter bruger `useBranding`/`BrandName` fra `components/BrandingProvider.tsx`; skriv aldrig "Neutralplayer" direkte i en offentlig flade.
 - `lib/prisma.ts` — Prisma client singleton.
 
 ## Test og verifikation

@@ -102,9 +102,21 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
 - Automatiske tests sender aldrig rigtig mail: enhedstests bruger en falsk `fetch` og nodemailers `jsonTransport`, og e2e-testen peger SMTP på en lukket lokal port.
 
 ### Fase 6: White-label og embed
-**Status:** `TODO`
+**Status:** `DONE`
 - Organisationens branding overalt. Intet Neutralplayer-navn i offentlige flader, medmindre det er valgt.
 - Embed som generisk script-embed.
+- Landet 2026-12-09:
+  - `lib/branding.ts` henter installationens navn (den første organisation) og valget om produktnavnet. Root-layoutet giver det videre via `BrandingProvider`, så login, admin-login, bekræft e-mail, sidebjælken og den offentlige topbjælke viser organisationens navn i stedet for "Neutral".
+  - Sidetitler og meta: titlen er organisationens navn (undersider: "Side · Navn"), beskrivelsen er "Video fra Navn". Før `/setup` bruges "Video".
+  - Faneikon: `app/icon.tsx` tegner organisationens forbogstav i dens primære temafarve. Next.js' standard-favicon er fjernet.
+  - Ny boks "Produktnavn" under Indstillinger: `Vis "Drevet af Neutralplayer"` (fra som standard). Slået til viser de offentlige sider (login, invitation, setup m.fl.) en lille linje nederst. Ændringen skrives i aktivitetsloggen.
+  - Embed: `embed-resize.js` og afspilleren bruger nu de generiske beskeder `video-embed:height`, `video-embed:resize-active` og `video-embed:parent-ready`. Afspilleren og scriptet tager stadig imod de gamle `neutralplayer:`-navne, så værtssider med en gammel kopi af scriptet i cache ikke går i stykker. Embed-koden er uændret: en iframe og, hvis der er en tekstversion, et valgfrit script.
+  - "Fejl" i stedet for produktnavnet på den globale fejlside.
+- Bevidst ikke ændret:
+  - De interne nøgle-etiketter `neutralplayer:app-settings:v1` (kryptering af indstillinger) og `neutralplayer:playback-link:v1` (signerede links). Ændres de, kan gemte hemmeligheder ikke længere læses, og udstedte links bliver ugyldige. De ses aldrig af brugere.
+  - Repo- og pakkenavnet `neutral-player` og CSS-klassepræfikset `np-` (ikke synlige for brugere).
+- Begrænsninger:
+  - Der er ingen logo-upload: kun organisationens navn, farver og forbogstavet i faneikonet bruges. Navnet kan i dag ikke ændres efter `/setup` fra admin.
 
 ### Fase 7: Installation og drift
 **Status:** `TODO`
@@ -142,3 +154,5 @@ Tages op, når planen giver plads. Står ikke i vejen for faserne ovenfor.
 - 2026-12-09: Signerede links: Mux-signerede afspilnings-id'er med 2-timers tokens; link-versioner via en HMAC-signeret viderestilling. Det offentlige Mux-id roteres, når et projekt bliver internt.
 - 2026-12-09: Mux-signeringsnøglen er en indstilling for sig (oprettes automatisk eller indsættes) og fjernes ikke sammen med Mux-tokenet.
 - 2026-12-09: Mail: Resend via HTTP-API og SMTP via nodemailer 7 bag `lib/mail`. Mailindstillinger løses som et samlet sæt (app eller `.env`, aldrig blandet). Uden mail viser invitationer et link.
+- 2026-12-09: Produktnavnet vises kun, hvis en admin slår "Drevet af Neutralplayer" til; som standard er alt white-label.
+- 2026-12-09: Embed-beskeder hedder `video-embed:*`; de gamle `neutralplayer:*` accepteres fortsat for bagudkompatibilitet.
