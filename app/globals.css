@@ -93,11 +93,14 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* The admin and embed are designed for light colours only. Without this, Windows/macOS
+   dark mode turned inherited text near-white on the white admin cards and form fields. */
+:root {
+  color-scheme: light;
+}
+
+.np-themed {
+  color: var(--foreground);
 }
 
 body {
