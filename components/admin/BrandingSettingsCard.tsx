@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ThemeTokens } from "@/lib/theme-schema";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import FormField from "@/components/ui/FormField";
-import { findThemeContrastProblems } from "@/lib/contrast";
+import { findThemeContrastProblems, formatContrastProblem } from "@/lib/contrast";
 
 type BrandingApiResponse = {
   defaultTokens: ThemeTokens;
@@ -178,9 +178,10 @@ export default function BrandingSettingsCard({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "publish", themeId: draftThemeId }),
     });
-    const data = (await res.json()) as { error?: string };
+    const data = (await res.json()) as { error?: string; details?: string[] };
     if (!res.ok) {
-      throw new Error(data.error || "Kunne ikke udgive tema.");
+      const details = data.details?.join(" ");
+      throw new Error(details ? `${data.error || "Kunne ikke udgive tema."} ${details}` : data.error || "Kunne ikke udgive tema.");
     }
   }, {
     onSuccess: () => {
@@ -295,16 +296,14 @@ export default function BrandingSettingsCard({
           </div>
 
           {contrastProblems.length > 0 ? (
-            <div role="status" className="np-status-banner np-status-banner-warning space-y-1">
+            <div role="status" id="branding-contrast-problems" className="np-status-banner np-status-banner-error space-y-1">
               <p className="font-bold">For lav kontrast til WCAG 2.1 AA:</p>
               <ul className="list-disc space-y-0.5 pl-5">
                 {contrastProblems.map((problem) => (
-                  <li key={problem.label}>
-                    {problem.label}: {problem.ratio.toLocaleString("da-DK")}:1 (skal være mindst {problem.required.toLocaleString("da-DK")}:1)
-                  </li>
+                  <li key={problem.label}>{formatContrastProblem(problem)}</li>
                 ))}
               </ul>
-              <p>Du kan godt gemme, men teksten bliver svær at læse for nogle brugere.</p>
+              <p>Ret farverne, før temaet kan gemmes eller udgives.</p>
             </div>
           ) : null}
 
@@ -396,7 +395,8 @@ export default function BrandingSettingsCard({
             <button
               type="button"
               onClick={handleSaveDraft}
-              disabled={isReadOnly || saveDraftAction.isPending}
+              disabled={isReadOnly || saveDraftAction.isPending || contrastProblems.length > 0}
+              aria-describedby={contrastProblems.length > 0 ? "branding-contrast-problems" : undefined}
               className="np-btn-primary inline-flex px-4 py-3 disabled:opacity-60"
             >
               {saveDraftAction.isPending ? "Gemmer..." : "Gem kladde"}
@@ -404,7 +404,8 @@ export default function BrandingSettingsCard({
             <button
               type="button"
               onClick={handlePublishDraft}
-              disabled={isReadOnly || publishDraftAction.isPending}
+              disabled={isReadOnly || publishDraftAction.isPending || contrastProblems.length > 0}
+              aria-describedby={contrastProblems.length > 0 ? "branding-contrast-problems" : undefined}
               className="np-btn-ghost inline-flex px-4 py-3 disabled:opacity-60"
             >
               {publishDraftAction.isPending ? "Udgiver..." : "Udgiv"}

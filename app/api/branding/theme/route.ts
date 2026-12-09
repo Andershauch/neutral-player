@@ -3,7 +3,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getOrgContextForBranding } from "@/lib/authz";
 import { getRequestIdFromRequest, logApiError, logApiInfo, logApiWarn } from "@/lib/observability";
-import { DEFAULT_THEME_TOKENS, validateCustomerThemeTokens } from "@/lib/theme-schema";
+import { DEFAULT_THEME_TOKENS, validateCustomerThemeTokens, type ThemeTokens } from "@/lib/theme-schema";
+import { CONTRAST_BLOCK_MESSAGE, findThemeContrastProblems, formatContrastProblem } from "@/lib/contrast";
 import { getLatestDraftThemeForOrganization, getNextOrgThemeVersion, resolveThemeForOrganization } from "@/lib/theme";
 
 export async function GET(req: Request) {
@@ -57,6 +58,15 @@ export async function PUT(req: Request) {
         errors: validated.errors,
       });
       return NextResponse.json({ error: "Ugyldigt theme payload.", details: validated.errors }, { status: 400 });
+    }
+
+    // WCAG 2.1 AA: colours that make text or controls hard to read are refused.
+    const contrastProblems = findThemeContrastProblems(validated.value);
+    if (contrastProblems.length > 0) {
+      return NextResponse.json(
+        { error: CONTRAST_BLOCK_MESSAGE, details: contrastProblems.map(formatContrastProblem) },
+        { status: 400 }
+      );
     }
 
     const rawName = typeof body.name === "string" ? body.name.trim() : "";
@@ -124,6 +134,15 @@ export async function POST(req: Request) {
 
     if (!draftTheme) {
       return NextResponse.json({ error: "Ingen draft theme fundet." }, { status: 404 });
+    }
+
+    // A draft saved before the contrast rule existed must be fixed before it goes live.
+    const draftProblems = findThemeContrastProblems(draftTheme.tokens as unknown as ThemeTokens);
+    if (draftProblems.length > 0) {
+      return NextResponse.json(
+        { error: "Kladden har for lav kontrast til WCAG 2.1 AA og kan ikke udgives.", details: draftProblems.map(formatContrastProblem) },
+        { status: 400 }
+      );
     }
 
     const published = await prisma.$transaction(async (tx) => {

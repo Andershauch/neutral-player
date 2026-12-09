@@ -30,3 +30,18 @@ describe("findThemeContrastProblems", () => {
     expect(problems[0].required).toBe(4.5);
   });
 });
+
+describe("formatContrastProblem and old themes", () => {
+  it("formats a problem in Danish", async () => {
+    const { formatContrastProblem } = await import("@/lib/contrast");
+    expect(formatContrastProblem({ label: "Hvid tekst på knapper (Primary)", ratio: 2.4, required: 4.5 })).toBe(
+      "Hvid tekst på knapper (Primary): 2,4:1 (skal være mindst 4,5:1)"
+    );
+  });
+
+  it("does not fail on a stored theme with missing fields", () => {
+    expect(findThemeContrastProblems({ colors: { primary: "#ffffff" } } as never)).toEqual([
+      expect.objectContaining({ label: "Hvid tekst på knapper (Primary)" }),
+    ]);
+  });
+});

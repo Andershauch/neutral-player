@@ -7,7 +7,8 @@ import type { ThemeTokens } from "@/lib/theme-schema";
 export const MIN_TEXT_CONTRAST = 4.5; // 1.4.3, normal text
 export const MIN_NON_TEXT_CONTRAST = 3; // 1.4.11, icons and controls
 
-function parseHex(color: string): [number, number, number] | null {
+function parseHex(color: unknown): [number, number, number] | null {
+  if (typeof color !== "string") return null;
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
   if (!match) return null;
   const hex = match[1].length === 3 ? match[1].replace(/./g, (c) => c + c) : match[1];
@@ -23,7 +24,7 @@ function relativeLuminance([r, g, b]: [number, number, number]): number {
 }
 
 /// Contrast ratio between two hex colours (1 to 21), or null if either is not a hex colour.
-export function contrastRatio(a: string, b: string): number | null {
+export function contrastRatio(a: unknown, b: unknown): number | null {
   const ca = parseHex(a);
   const cb = parseHex(b);
   if (!ca || !cb) return null;
@@ -40,9 +41,20 @@ export interface ContrastWarning {
 
 const WHITE = "#ffffff";
 
+/// One problem as a Danish sentence, e.g. "Hvid tekst på knapper (Primary): 2,4:1 (skal være mindst 4,5:1)".
+export function formatContrastProblem(problem: ContrastWarning): string {
+  const ratio = problem.ratio.toLocaleString("da-DK");
+  const required = problem.required.toLocaleString("da-DK");
+  return `${problem.label}: ${ratio}:1 (skal være mindst ${required}:1)`;
+}
+
+export const CONTRAST_BLOCK_MESSAGE = "Farverne har for lav kontrast til WCAG 2.1 AA og kan ikke gemmes.";
+
 export function findThemeContrastProblems(tokens: ThemeTokens): ContrastWarning[] {
-  const { colors, player } = tokens;
-  const checks: Array<[string, string, string, number]> = [
+  // Stored themes may be older and miss fields; a missing colour is simply not checked.
+  const colors: Partial<ThemeTokens["colors"]> = tokens?.colors ?? {};
+  const player: Partial<ThemeTokens["player"]> = tokens?.player ?? {};
+  const checks: Array<[string, unknown, unknown, number]> = [
     ["Hvid tekst på knapper (Primary)", WHITE, colors.primary, MIN_TEXT_CONTRAST],
     ["Hvid tekst på knapper ved hover (Primary Strong)", WHITE, colors.primaryStrong, MIN_TEXT_CONTRAST],
     ["Tekst (Foreground) på Surface", colors.foreground, colors.surface, MIN_TEXT_CONTRAST],
