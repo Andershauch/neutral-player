@@ -16,6 +16,7 @@ export const SETTING_KEYS = {
   mailSmtpSecure: "mail.smtp.secure",
   mailSmtpUser: "mail.smtp.user",
   mailSmtpPassword: "mail.smtp.password",
+  brandingShowProductName: "branding.showProductName",
 } as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
