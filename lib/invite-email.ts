@@ -1,3 +1,5 @@
+import { sendMail, type MailSendResult } from "@/lib/mail";
+
 interface SendInviteEmailInput {
   to: string;
   inviteUrl: string;
@@ -6,19 +8,7 @@ interface SendInviteEmailInput {
   inviterName: string;
 }
 
-interface SendInviteEmailResult {
-  sent: boolean;
-  reason?: string;
-}
-
-export async function sendInviteEmail(input: SendInviteEmailInput): Promise<SendInviteEmailResult> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.INVITE_FROM_EMAIL;
-
-  if (!apiKey || !from) {
-    return { sent: false, reason: "email-provider-not-configured" };
-  }
-
+export async function sendInviteEmail(input: SendInviteEmailInput): Promise<MailSendResult> {
   const subject = `Invitation til ${input.workspaceName}`;
   const html = [
     "<div style='font-family:Arial,sans-serif;line-height:1.5;color:#111'>",
@@ -35,26 +25,7 @@ export async function sendInviteEmail(input: SendInviteEmailInput): Promise<Send
     `Accepter invitation: ${input.inviteUrl}`,
   ].join("\n");
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from,
-      to: [input.to],
-      subject,
-      html,
-      text,
-    }),
-  });
-
-  if (!res.ok) {
-    return { sent: false, reason: "provider-error" };
-  }
-
-  return { sent: true };
+  return sendMail({ to: input.to, subject, html, text });
 }
 
 function escapeHtml(value: string): string {
