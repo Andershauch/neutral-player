@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PoweredBy } from "@/components/BrandingProvider";
 
 /// Den gentagne ydre skal for public/auth-siderne (`.np-default-theme
 /// np-page-shell` + `.np-page-wrap np-page-stack`, se app/globals.css), som
@@ -11,6 +12,7 @@ export default function PublicPageShell({ children, className = "" }: { children
   return (
     <div className="np-default-theme np-page-shell">
       <div className={["np-page-wrap np-page-stack", className].filter(Boolean).join(" ")}>{children}</div>
+      <PoweredBy className="pb-6" />
     </div>
   );
 }

@@ -3,6 +3,8 @@ import AppPageHeader from "@/components/navigation/AppPageHeader";
 import VideoSettingsCard from "@/components/admin/VideoSettingsCard";
 import SigningKeyCard from "@/components/admin/SigningKeyCard";
 import MailSettingsCard from "@/components/admin/MailSettingsCard";
+import ProductNameCard from "@/components/admin/ProductNameCard";
+import { getInstallationBranding } from "@/lib/branding";
 import { prisma } from "@/lib/prisma";
 import { getOrgContextForSettings } from "@/lib/authz";
 import { getVideoSettingsView } from "@/lib/settings/video-settings";
@@ -16,9 +18,10 @@ export default async function SettingsPage() {
     redirect("/unauthorized");
   }
 
-  const [videoSettings, mailSettings, admin] = await Promise.all([
+  const [videoSettings, mailSettings, branding, admin] = await Promise.all([
     getVideoSettingsView(),
     getMailSettingsView(),
+    getInstallationBranding(),
     prisma.user.findUnique({ where: { id: orgCtx.userId }, select: { email: true } }),
   ]);
 
@@ -35,6 +38,7 @@ export default async function SettingsPage() {
         muxConfigured={videoSettings.tokenId.source !== "none" && videoSettings.tokenSecret.source !== "none"}
       />
       <MailSettingsCard initial={mailSettings} adminEmail={admin?.email ?? ""} />
+      <ProductNameCard initial={branding.showProductName} />
     </div>
   );
 }
