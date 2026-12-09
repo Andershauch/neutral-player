@@ -28,6 +28,7 @@ export default async function AdminEmbedPage({ params }: PageProps) {
       id: true,
       name: true,
       allowedDomains: true,
+      isInternal: true,
       groups: {
         orderBy: { sortOrder: "asc" },
         select: {

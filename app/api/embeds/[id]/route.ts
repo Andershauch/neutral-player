@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getOrgContextForContentEdit } from "@/lib/authz";
+import { explicitDomainRules } from "@/lib/embed-access";
 import { findVideoProvider } from "@/lib/video";
 import { buildRateLimitKey, checkRateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 
@@ -43,6 +44,45 @@ function normalizeAllowedDomains(input: unknown): string {
   return cleaned.size > 0 ? Array.from(cleaned).join(",") : "*";
 }
 
+/// Before a project becomes internal, each uploaded (Mux) version gets a signed
+/// playback id, and its public playback id is replaced by a new one, so links
+/// to the old public id that were shared while the project was public stop
+/// working. The new public id is only used inside the admin.
+async function prepareMuxVersionsForInternal(
+  embedId: string,
+  orgId: string
+): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+  const variants = await prisma.variant.findMany({
+    where: { organizationId: orgId, group: { embedId }, muxAssetId: { not: null } },
+    select: { id: true, muxAssetId: true },
+  });
+  if (variants.length === 0) return { ok: true };
+
+  const provider = await findVideoProvider();
+  if (!provider?.canSignPlayback) {
+    return {
+      ok: false,
+      status: 409,
+      error: "Interne videoer kræver en Mux-signeringsnøgle. Opret den under Indstillinger først.",
+    };
+  }
+
+  try {
+    for (const variant of variants) {
+      const assetId = variant.muxAssetId as string;
+      const signedId = await provider.ensureSignedPlaybackId(assetId);
+      const publicId = await provider.rotatePublicPlaybackId(assetId);
+      await prisma.variant.update({
+        where: { id: variant.id },
+        data: { muxSignedPlaybackId: signedId, muxPlaybackId: publicId },
+      });
+    }
+  } catch {
+    return { ok: false, status: 502, error: "Mux svarede ikke som forventet. Prøv igen om lidt." };
+  }
+  return { ok: true };
+}
+
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const orgCtx = await getOrgContextForContentEdit();
@@ -55,8 +95,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const nextNameRaw = typeof body?.name === "string" ? body.name.trim() : "";
     const hasNameUpdate = typeof body?.name === "string";
     const hasAllowedDomainsUpdate = typeof body?.allowedDomains !== "undefined";
+    const hasInternalUpdate = typeof body?.isInternal === "boolean";
 
-    if (!hasNameUpdate && !hasAllowedDomainsUpdate) {
+    if (!hasNameUpdate && !hasAllowedDomainsUpdate && !hasInternalUpdate) {
       return NextResponse.json({ error: "Ingen felter at opdatere." }, { status: 400 });
     }
 
@@ -68,11 +109,27 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
     const project = await prisma.embed.findFirst({
       where: { id, organizationId: orgCtx.orgId },
-      select: { id: true, name: true },
+      select: { id: true, name: true, allowedDomains: true, isInternal: true },
     });
 
     if (!project) {
       return NextResponse.json({ error: "Projekt ikke fundet" }, { status: 404 });
+    }
+
+    const nextIsInternal = hasInternalUpdate ? Boolean(body.isInternal) : project.isInternal;
+    const nextAllowedDomains = hasAllowedDomainsUpdate ? allowedDomains : project.allowedDomains;
+    if (nextIsInternal && explicitDomainRules(nextAllowedDomains).length === 0) {
+      return NextResponse.json(
+        { error: "Et internt projekt skal have mindst ét godkendt domæne. Stjerne (*) tæller ikke." },
+        { status: 400 }
+      );
+    }
+
+    if (nextIsInternal && !project.isInternal) {
+      const prepared = await prepareMuxVersionsForInternal(project.id, orgCtx.orgId);
+      if (!prepared.ok) {
+        return NextResponse.json({ error: prepared.error }, { status: prepared.status });
+      }
     }
 
     const actor = await prisma.user.findUnique({
@@ -86,8 +143,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         data: {
           ...(hasNameUpdate ? { name: nextNameRaw } : {}),
           ...(hasAllowedDomainsUpdate ? { allowedDomains: allowedDomains ?? "*" } : {}),
+          ...(hasInternalUpdate ? { isInternal: nextIsInternal } : {}),
         },
-        select: { id: true, name: true, allowedDomains: true },
+        select: { id: true, name: true, allowedDomains: true, isInternal: true },
       });
 
       if (hasNameUpdate) {
@@ -110,6 +168,18 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
             userName: actor?.name || actor?.email || null,
             action: "OPDATER_DOMAENER",
             target: `${project.name} (ID: ${project.id}) -> ${allowedDomains}`,
+          },
+        });
+      }
+
+      if (hasInternalUpdate && nextIsInternal !== project.isInternal) {
+        await tx.auditLog.create({
+          data: {
+            organizationId: orgCtx.orgId,
+            userId: orgCtx.userId,
+            userName: actor?.name || actor?.email || null,
+            action: nextIsInternal ? "GOER_PROJEKT_INTERNT" : "GOER_PROJEKT_OFFENTLIGT",
+            target: `${project.name} (ID: ${project.id})`,
           },
         });
       }

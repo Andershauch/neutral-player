@@ -65,6 +65,7 @@ interface EmbedEditorProps {
     id: string;
     name: string;
     allowedDomains: string | null;
+    isInternal: boolean;
     groups?: Array<{
       id: string;
       name: string;
@@ -117,6 +118,13 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
   if (embed.allowedDomains !== syncedAllowedDomains) {
     setSyncedAllowedDomains(embed.allowedDomains);
     setDomainsInput(embed.allowedDomains || "*");
+  }
+
+  const [internalDraft, setInternalDraft] = useState(embed.isInternal);
+  const [syncedInternal, setSyncedInternal] = useState(embed.isInternal);
+  if (embed.isInternal !== syncedInternal) {
+    setSyncedInternal(embed.isInternal);
+    setInternalDraft(embed.isInternal);
   }
 
   const variants = useMemo(
@@ -259,7 +267,7 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
     const res = await fetch(`/api/embeds/${embed.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ allowedDomains: domainsInput }),
+      body: JSON.stringify({ allowedDomains: domainsInput, isInternal: internalDraft }),
     });
     const data = (await res.json()) as { error?: string; allowedDomains?: string };
     if (!res.ok) {
@@ -338,7 +346,17 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <StatTile label="Versioner" value={totalVariants.toString()} detail={totalVariants > 0 ? "Oprettede sprogversioner" : "Ingen versioner endnu"} />
           <StatTile label="Video klar" value={readyVariantCount.toString()} detail={readyVariantCount > 0 ? "Kan bruges i preview og embed" : "Upload mangler stadig"} />
-          <StatTile label="Domæner" value={domainsValue === "*" ? "Alle" : "Begrænset"} detail={domainsValue === "*" ? "Embed må bruges overalt" : "Projektet er låst til udvalgte domæner"} />
+          <StatTile
+            label="Domæner"
+            value={embed.isInternal ? "Intern" : domainsValue === "*" ? "Alle" : "Begrænset"}
+            detail={
+              embed.isInternal
+                ? "Kun på godkendte domæner, med signerede links"
+                : domainsValue === "*"
+                  ? "Embed må bruges overalt"
+                  : "Projektet er låst til udvalgte domæner"
+            }
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-4">
@@ -608,6 +626,24 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
           </button>
           <p className="text-xs text-gray-500">Brug komma eller linjeskift mellem hvert domæne.</p>
         </div>
+        <label className="flex items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4">
+          <input
+            type="checkbox"
+            checked={internalDraft}
+            onChange={(e) => setInternalDraft(e.target.checked)}
+            disabled={domainsAction.isPending}
+            className="mt-1 h-4 w-4"
+          />
+          <span className="space-y-1">
+            <span className="block text-sm font-bold text-gray-900">Intern video</span>
+            <span className="block text-xs text-gray-600">
+              Videoen afspilles kun, når den er indlejret på domænerne ovenfor (stjerne tæller ikke), og afspilleren
+              får kortlivede, signerede links. Det forhindrer, at embed-koden eller videolinket virker andre steder,
+              men det er ikke et login: alle, der kan se siden på jeres intranet, kan se videoen. Gem for at slå det til
+              eller fra.
+            </span>
+          </span>
+        </label>
         {domainsAction.error ? <p className="text-xs font-semibold text-red-600">{domainsAction.error}</p> : null}
       </CollapsibleSection>
 
