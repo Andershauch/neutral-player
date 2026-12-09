@@ -114,6 +114,9 @@ model Embed {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   allowedDomains String?  @default("*")
+  /// Internal video: plays only when embedded on the listed domains (never "*"),
+  /// and the player gets short-lived signed playback links. See lib/embed-access.ts.
+  isInternal     Boolean  @default(false)
 
   organizationId String?
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
@@ -138,27 +141,30 @@ model Group {
 }
 
 model Variant {
-  id              String   @id @default(cuid())
-  title           String?
-  lang            String   @default("da")
-  sortOrder       Int      @default(0)
-  muxUploadId     String?
-  muxPlaybackId   String?
-  muxAssetId      String?
+  id                  String   @id @default(cuid())
+  title               String?
+  lang                String   @default("da")
+  sortOrder           Int      @default(0)
+  muxUploadId         String?
+  muxPlaybackId       String?
+  muxAssetId          String?
   /// Direct video URL (MP4/WebM file or HLS playlist) hosted elsewhere. Set
   /// instead of a Mux upload; see lib/video/direct-url.ts.
-  sourceUrl       String?  @db.Text
-  posterFrameUrl  String?
-  dreamBrokerUrl  String?
+  sourceUrl           String?  @db.Text
+  /// Signed Mux playback id, used for internal embeds. muxPlaybackId stays the
+  /// public one (admin preview, thumbnails).
+  muxSignedPlaybackId String?
+  posterFrameUrl      String?
+  dreamBrokerUrl      String?
   // Duration reported by Mux.
-  durationSeconds Int?
+  durationSeconds     Int?
   // Accessible text version (see lib/transcript.ts). Only whitelisted fields are stored.
-  transcript      Json?
-  views           Int      @default(0)
-  groupId         String
-  organizationId  String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  transcript          Json?
+  views               Int      @default(0)
+  groupId             String
+  organizationId      String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   group        Group             @relation(fields: [groupId], references: [id], onDelete: Cascade)
   organization Organization?     @relation(fields: [organizationId], references: [id], onDelete: SetNull)
