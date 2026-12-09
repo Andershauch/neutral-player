@@ -70,9 +70,24 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
   - Ingen automatisk thumbnail eller varighed. Posterframe kan uploades manuelt.
 
 ### Fase 4: Interne videoer
-**Status:** `TODO`
+**Status:** `DONE`
 - Afspilning kun på godkendte domæner.
 - Kortlivede, signerede afspilningslinks.
+- Landet 2026-12-09:
+  - Nyt felt `Embed.isInternal` og `Variant.muxSignedPlaybackId` (migration `20261209120000_internal_embeds`, additiv).
+  - Projekteditoren, afsnittet "Tilladte domæner": afkrydsning "Intern video". Kræver mindst ét domæne; `*` tæller ikke. Skift skrives i aktivitetsloggen (`GOER_PROJEKT_INTERNT`, `GOER_PROJEKT_OFFENTLIGT`).
+  - `lib/embed-access.ts`: domænetjekket er flyttet ud af embed-siden. For interne projekter ignoreres `*`, og en forespørgsel uden Origin/Referer afvises, medmindre den kommer fra appen selv (admin-preview). Offentlige projekter opfører sig som før.
+  - Mux-versioner: når et projekt bliver internt, får hver uploadet video et signeret afspilnings-id hos Mux, og det offentlige id udskiftes med et nyt, så gamle delte links holder op med at virke. Embed-siden får kun det signerede id og et token, der udløber efter 2 timer. Nye uploads i et internt projekt får det signerede id første gang, embedden vises.
+  - Link-versioner: embed-siden får `/api/play/<id>/video.mp4?exp=…&sig=…` (HMAC, nøgle afledt af `NEXTAUTH_SECRET`, gyldig i 2 timer), som viderestiller til det rigtige link. Det rigtige link står aldrig i embed-siden.
+  - Indstillinger: ny boks "Signeringsnøgle til Mux". Nøglen kan oprettes automatisk hos Mux (kræver rettigheden System på tokenet) eller indsættes manuelt. Den private nøgle gemmes krypteret. Fallback: `MUX_SIGNING_KEY` og `MUX_PRIVATE_KEY` i `.env`.
+  - Kan en version ikke signeres (fx ingen signeringsnøgle), udelades den fra den interne embed i stedet for at blive afspillet ubeskyttet.
+- Begrænsninger (bevidste, jf. låst beslutning: ikke ægte adgangskontrol):
+  - Origin/Referer kan forfalskes uden for en browser. Tjekket stopper, at embed-koden virker på andre sites, ikke en målrettet person.
+  - Et link-videos rigtige adresse ses af browseren efter viderestillingen og kan deles derfra. Kun Mux-videoer er reelt beskyttet af udløbende tokens.
+  - Undertekster (.vtt) og tekstversionen hentes stadig uden signatur, når man kender versionens id.
+  - Ingen `frame-ancestors`-header endnu; det kræver et opslag i databasen i proxyen.
+  - Det offentlige Mux-id bruges stadig i admin (preview og thumbnails); det vises aldrig i embedden for interne projekter.
+  - Ikke testet mod rigtig Mux i e2e (kun enhedstest af token-signeringen). Bør prøves manuelt med en rigtig signeringsnøgle.
 
 ### Fase 5: Mail
 **Status:** `TODO`
@@ -115,3 +130,6 @@ Tages op, når planen giver plads. Står ikke i vejen for faserne ovenfor.
 - 2026-12-09: Direkte link er en videokilde pr. version (`Variant.sourceUrl`), ikke en ny `VideoProvider`: der er intet at uploade eller behandle, så provider-interfacet forbliver for uploadede videoer.
 - 2026-12-09: Serveren henter aldrig et videolink; det valideres kun på form og filendelse.
 - 2026-12-09: Automatiske undertekster skal udfases; kun uploadede .vtt-filer (opgave noteret, ikke lavet).
+- 2026-12-09: Interne videoer: `Embed.isInternal`. Domænetjekket er strengt for interne projekter (ingen `*`, ingen manglende Referer).
+- 2026-12-09: Signerede links: Mux-signerede afspilnings-id'er med 2-timers tokens; link-versioner via en HMAC-signeret viderestilling. Det offentlige Mux-id roteres, når et projekt bliver internt.
+- 2026-12-09: Mux-signeringsnøglen er en indstilling for sig (oprettes automatisk eller indsættes) og fjernes ikke sammen med Mux-tokenet.

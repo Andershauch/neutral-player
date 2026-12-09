@@ -31,6 +31,7 @@ Change rules (fra `default-design-rules.md`, gælder generelt):
 - `lib/authz.ts` — RBAC-prædikater (view/edit/manage/branding).
 - `lib/setup.ts` / `lib/setup-validation.ts` — første kørsel: opretter den ene organisation og første admin.
 - `lib/video` — videoudbyder-interface (`getVideoProvider`/`findVideoProvider`). Routes må ikke importere `@mux/mux-node` eller læse `MUX_*` direkte. `lib/video/direct-url.ts` håndterer versioner med et direkte link (`Variant.sourceUrl`) og kan importeres fra klientkode (det kan `lib/video/index.ts` ikke).
+- `lib/embed-access.ts` — domænetjek for `/embed/[id]` (offentlige og interne projekter). `lib/video/internal-playback.ts` og `lib/video/playback-tokens.ts` — signerede, kortlivede afspilningslinks til interne projekter.
 - `lib/settings` — installationsindstillinger i `AppSetting` (hemmeligheder krypteret, nøgle afledt af `NEXTAUTH_SECRET`).
 - `lib/prisma.ts` — Prisma client singleton.
 
