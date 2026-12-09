@@ -158,3 +158,4 @@ Tages op, når planen giver plads. Står ikke i vejen for faserne ovenfor.
 - 2026-12-09: Mail: Resend via HTTP-API og SMTP via nodemailer 7 bag `lib/mail`. Mailindstillinger løses som et samlet sæt (app eller `.env`, aldrig blandet). Uden mail viser invitationer et link.
 - 2026-12-09: Produktnavnet vises kun, hvis en admin slår "Drevet af Neutralplayer" til; som standard er alt white-label.
 - 2026-12-09: Embed-beskeder hedder `video-embed:*`; de gamle `neutralplayer:*` accepteres fortsat for bagudkompatibilitet.
+- 2026-12-09: Upload af logo og ændring af organisationens navn efter opsætning laves senere (noteret som opgaver).
