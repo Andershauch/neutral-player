@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getVideoWebhookSecret } from "@/lib/video";
-import { unwrapMuxWebhook } from "@/lib/video/mux";
+import { pickPublicPlaybackId, unwrapMuxWebhook } from "@/lib/video/mux";
 import { getRequestIdFromRequest, logApiError, logApiInfo, logApiWarn } from "@/lib/observability";
 
 interface MuxWebhookEventEnvelope {
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
       const playbackIds = Array.isArray(data.playback_ids)
         ? (data.playback_ids as Array<Record<string, unknown>>)
         : [];
-      const playbackId = playbackIds.length > 0 && typeof playbackIds[0]?.id === "string" ? playbackIds[0].id : null;
+      const playbackId = pickPublicPlaybackId(playbackIds);
 
       // Varighed er grundlaget for lager- og leveringsgrænser, da Mux fakturerer pr. minut.
       const rawDuration = typeof data.duration === "number" ? data.duration : null;
@@ -136,6 +136,7 @@ export async function POST(req: Request) {
           where: { muxAssetId: assetId },
           data: {
             muxPlaybackId: null,
+            muxSignedPlaybackId: null,
             muxAssetId: null,
             muxUploadId: null,
             // Nulstil varigheden, så lagerforbruget følger det Mux faktisk opbevarer.

@@ -11,6 +11,9 @@ export interface MuxConfig {
   tokenId: ResolvedValue;
   tokenSecret: ResolvedValue;
   webhookSecret: ResolvedValue;
+  /// Signing key for signed playback (internal embeds). Resolved as a pair, so a
+  /// key id from one place is never combined with a private key from another.
+  signingKey: { value: { keyId: string; privateKey: string } | null; source: SettingSource };
 }
 
 function resolve(stored: string | undefined, envValue: string | undefined): ResolvedValue {
@@ -29,7 +32,24 @@ export function resolveMuxConfig(
     tokenId: resolve(stored[SETTING_KEYS.muxTokenId], env.MUX_TOKEN_ID),
     tokenSecret: resolve(stored[SETTING_KEYS.muxTokenSecret], env.MUX_TOKEN_SECRET),
     webhookSecret: resolve(stored[SETTING_KEYS.muxWebhookSecret], env.MUX_WEBHOOK_SECRET),
+    signingKey: resolveSigningKey(
+      stored[SETTING_KEYS.muxSigningKeyId],
+      stored[SETTING_KEYS.muxSigningKeyPrivate],
+      env.MUX_SIGNING_KEY,
+      env.MUX_PRIVATE_KEY
+    ),
   };
+}
+
+function resolveSigningKey(
+  storedId: string | undefined,
+  storedPrivate: string | undefined,
+  envId: string | undefined,
+  envPrivate: string | undefined
+): MuxConfig["signingKey"] {
+  if (storedId && storedPrivate) return { value: { keyId: storedId, privateKey: storedPrivate }, source: "database" };
+  if (envId && envPrivate) return { value: { keyId: envId, privateKey: envPrivate }, source: "env" };
+  return { value: null, source: "none" };
 }
 
 export async function getMuxConfig(): Promise<MuxConfig> {
@@ -37,6 +57,8 @@ export async function getMuxConfig(): Promise<MuxConfig> {
     SETTING_KEYS.muxTokenId,
     SETTING_KEYS.muxTokenSecret,
     SETTING_KEYS.muxWebhookSecret,
+    SETTING_KEYS.muxSigningKeyId,
+    SETTING_KEYS.muxSigningKeyPrivate,
   ]);
   return resolveMuxConfig(stored, process.env);
 }

@@ -6,16 +6,13 @@ import { resolveThemeForOrganization } from "@/lib/theme";
 import { buildThemeCssVars } from "@/lib/theme-css";
 import { DEFAULT_THEME_TOKENS } from "@/lib/theme-schema";
 import { readStoredTranscript } from "@/lib/transcript";
+import { evaluateEmbedAccess, formatSourceHost, type SourceHost } from "@/lib/embed-access";
 import { getVariantVideoSource } from "@/lib/video/direct-url";
+import { signVariantsForInternalEmbed } from "@/lib/video/internal-playback";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
-
-type SourceHost = {
-  hostname: string;
-  port: string | null;
-};
 
 export default async function EmbedPage({ params }: PageProps) {
   const resolvedParams = await params;
@@ -28,6 +25,7 @@ export default async function EmbedPage({ params }: PageProps) {
       name: true,
       organizationId: true,
       allowedDomains: true,
+      isInternal: true,
       groups: {
         select: {
           variants: {
@@ -38,6 +36,8 @@ export default async function EmbedPage({ params }: PageProps) {
               title: true,
               muxPlaybackId: true,
               sourceUrl: true,
+              muxAssetId: true,
+              muxSignedPlaybackId: true,
               posterFrameUrl: true,
               transcript: true,
               subtitles: {
@@ -57,19 +57,15 @@ export default async function EmbedPage({ params }: PageProps) {
   if (!embed) return notFound();
 
   const reqHeaders = await headers();
-  const source = getSourceHost(reqHeaders);
-  const ownHosts = getOwnHosts(reqHeaders);
-  const allowedRules = parseAllowedRules(embed.allowedDomains);
+  const { allowed: isDomainAllowed, source } = evaluateEmbedAccess({
+    allowedDomains: embed.allowedDomains,
+    isInternal: embed.isInternal,
+    headers: reqHeaders,
+  });
 
   const resolvedTheme = embed.organizationId
     ? await resolveThemeForOrganization(embed.organizationId)
     : { tokens: DEFAULT_THEME_TOKENS, source: "default" as const };
-
-  const isDomainAllowed =
-    allowedRules.includes("*") ||
-    isOwnDomainSource(source, ownHosts) ||
-    matchesAllowedRules(source, allowedRules) ||
-    allowMissingSource(reqHeaders, source);
 
   if (!isDomainAllowed) {
     await createEmbedBlockAudit({
@@ -87,9 +83,23 @@ export default async function EmbedPage({ params }: PageProps) {
 
   const allVariants = embed.groups.flatMap((g) => g.variants);
   // Validate the stored JSON before it reaches the client; bad data simply means no text version.
-  const readyVariants = allVariants
+  const playableVariants = allVariants
     .filter((v) => getVariantVideoSource(v) !== null)
     .map((v) => ({ ...v, transcript: readStoredTranscript(v.transcript) }));
+  // Internal projects only ever hand the player short-lived signed sources.
+  const readyVariants = embed.isInternal
+    ? await signVariantsForInternalEmbed(playableVariants)
+    : playableVariants.map((v) => ({
+        id: v.id,
+        lang: v.lang,
+        title: v.title,
+        muxPlaybackId: v.muxPlaybackId,
+        sourceUrl: v.sourceUrl,
+        posterFrameUrl: v.posterFrameUrl,
+        transcript: v.transcript,
+        subtitles: v.subtitles,
+        playbackToken: null,
+      }));
 
   if (readyVariants.length === 0) {
     return (
@@ -110,97 +120,6 @@ export default async function EmbedPage({ params }: PageProps) {
   );
 }
 
-function getSourceHost(reqHeaders: Headers): SourceHost | null {
-  const origin = reqHeaders.get("origin");
-  const referer = reqHeaders.get("referer");
-  return parseHeaderUrl(origin) ?? parseHeaderUrl(referer);
-}
-
-function parseHeaderUrl(value: string | null): SourceHost | null {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return {
-      hostname: url.hostname.toLowerCase(),
-      port: url.port || null,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function getOwnHosts(reqHeaders: Headers): SourceHost[] {
-  const values = [reqHeaders.get("x-forwarded-host"), reqHeaders.get("host")]
-    .filter(Boolean)
-    .flatMap((v) => String(v).split(",").map((x) => x.trim()))
-    .filter(Boolean);
-
-  const hosts: SourceHost[] = [];
-  for (const value of values) {
-    const parsed = parseHostLike(value);
-    if (parsed) hosts.push(parsed);
-  }
-  return hosts;
-}
-
-function parseHostLike(value: string): SourceHost | null {
-  const clean = value.trim().toLowerCase();
-  if (!clean) return null;
-  const [hostname, port] = clean.split(":");
-  if (!hostname) return null;
-  return { hostname, port: port || null };
-}
-
-function parseAllowedRules(allowedDomains: string | null): string[] {
-  if (!allowedDomains || !allowedDomains.trim()) return ["*"];
-  return allowedDomains
-    .split(",")
-    .map((r) => r.trim().toLowerCase())
-    .filter(Boolean);
-}
-
-function isOwnDomainSource(source: SourceHost | null, ownHosts: SourceHost[]): boolean {
-  if (!source) return false;
-  return ownHosts.some((own) => hostMatches(source, own.hostname, own.port));
-}
-
-function matchesAllowedRules(source: SourceHost | null, rules: string[]): boolean {
-  if (!source) return false;
-  return rules.some((rule) => matchesRule(source, rule));
-}
-
-function matchesRule(source: SourceHost, rule: string): boolean {
-  if (rule === "*") return true;
-
-  const wildcard = rule.startsWith("*.");
-  const normalized = wildcard ? rule.slice(2) : rule;
-  const [ruleHost, rulePort] = normalized.split(":");
-  if (!ruleHost) return false;
-
-  if (wildcard) {
-    if (!source.hostname.endsWith(`.${ruleHost}`)) return false;
-  } else if (source.hostname !== ruleHost) {
-    return false;
-  }
-
-  if (rulePort) {
-    return source.port === rulePort;
-  }
-  return true;
-}
-
-function hostMatches(source: SourceHost, host: string, port: string | null): boolean {
-  if (source.hostname !== host) return false;
-  if (!port) return true;
-  return source.port === port;
-}
-
-function allowMissingSource(reqHeaders: Headers, source: SourceHost | null): boolean {
-  if (source) return false;
-  const fetchSite = (reqHeaders.get("sec-fetch-site") || "").toLowerCase();
-  return fetchSite === "" || fetchSite === "same-origin" || fetchSite === "same-site" || fetchSite === "none";
-}
-
 async function createEmbedBlockAudit(input: {
   organizationId: string | null;
   embedId: string;
@@ -208,9 +127,7 @@ async function createEmbedBlockAudit(input: {
 }): Promise<void> {
   if (!input.organizationId) return;
 
-  const sourceLabel = input.source
-    ? `${input.source.hostname}${input.source.port ? `:${input.source.port}` : ""}`
-    : "unknown-source";
+  const sourceLabel = formatSourceHost(input.source);
 
   try {
     await prisma.auditLog.create({

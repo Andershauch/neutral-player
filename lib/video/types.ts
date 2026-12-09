@@ -37,6 +37,12 @@ export interface PlaybackSource {
   thumbnailUrl: string;
 }
 
+export interface SigningKey {
+  keyId: string;
+  /// Base64-encoded PEM private key, as Mux returns it.
+  privateKey: string;
+}
+
 export type CaptionRequestResult = { ok: true } | { ok: false; reason: "no-audio-track" };
 
 export interface VideoWebhookEvent {
@@ -60,6 +66,22 @@ export interface VideoProvider {
   findTextTrackId(assetId: string, languageCode: string): Promise<string | null>;
   deleteTextTrack(assetId: string, trackId: string): Promise<void>;
   captionUrl(playbackId: string, trackId: string): string;
+
+  /// Signed playback (internal embeds). `signPlaybackToken` throws
+  /// SigningKeyMissingError when no signing key is configured.
+  readonly canSignPlayback: boolean;
+  ensureSignedPlaybackId(assetId: string): Promise<string>;
+  /// Replaces the asset's public playback id with a new one, so links to the
+  /// old id stop working. Returns the new public id.
+  rotatePublicPlaybackId(assetId: string): Promise<string>;
+  signPlaybackToken(signedPlaybackId: string, ttlSeconds: number): Promise<string>;
+  createSigningKey(): Promise<SigningKey>;
+}
+
+export class SigningKeyMissingError extends Error {
+  constructor(message = "Der er ingen signeringsnøgle til interne videoer. Opret en under Indstillinger.") {
+    super(message);
+  }
 }
 
 export class VideoProviderNotConfiguredError extends Error {

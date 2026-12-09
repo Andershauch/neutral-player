@@ -40,6 +40,8 @@ interface Variant {
   title: string | null;
   muxPlaybackId: string | null;
   sourceUrl?: string | null;
+  /// Signed Mux playback token (internal projects).
+  playbackToken?: string | null;
   posterFrameUrl?: string | null;
   subtitles?: VariantSubtitleTrack[];
   transcript?: TranscriptData | null;
@@ -232,6 +234,7 @@ export default function MuxPlayerClient({
           variantId={activeVariant.id}
           playbackId={activeVariant.muxPlaybackId || undefined}
           src={activeVariant.muxPlaybackId ? undefined : activeVariant.sourceUrl || undefined}
+          playbackToken={activeVariant.playbackToken || undefined}
           poster={shouldHidePoster ? undefined : activeVariant.posterFrameUrl || undefined}
           videoTitle={`${embedName} - ${activeVariant.title || activeVariant.lang}`}
           subtitles={activeVariant.subtitles}

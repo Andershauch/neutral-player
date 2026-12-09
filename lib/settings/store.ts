@@ -6,12 +6,18 @@ export const SETTING_KEYS = {
   muxTokenId: "video.mux.tokenId",
   muxTokenSecret: "video.mux.tokenSecret",
   muxWebhookSecret: "video.mux.webhookSecret",
+  muxSigningKeyId: "video.mux.signingKeyId",
+  muxSigningKeyPrivate: "video.mux.signingKeyPrivate",
 } as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
 
 /// Keys whose values are encrypted at rest.
-const SECRET_KEYS = new Set<SettingKey>([SETTING_KEYS.muxTokenSecret, SETTING_KEYS.muxWebhookSecret]);
+const SECRET_KEYS = new Set<SettingKey>([
+  SETTING_KEYS.muxTokenSecret,
+  SETTING_KEYS.muxWebhookSecret,
+  SETTING_KEYS.muxSigningKeyPrivate,
+]);
 
 type Db = Prisma.TransactionClient | typeof prisma;
 

@@ -19,6 +19,7 @@ declare module "react" {
         "stream-type"?: string;
         "env-key"?: string;
         "disable-tracking"?: string;
+        "playback-token"?: string;
         crossorigin?: string;
         playsinline?: string;
       };

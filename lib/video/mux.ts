@@ -4,14 +4,34 @@ import type {
   CaptionRequestResult,
   CreatedUpload,
   PlaybackSource,
+  SigningKey,
   UploadStatus,
   VideoProvider,
   VideoWebhookEvent,
 } from "@/lib/video/types";
+import { SigningKeyMissingError } from "@/lib/video/types";
 
 export interface MuxCredentials {
   tokenId: string;
   tokenSecret: string;
+  signingKey?: SigningKey | null;
+}
+
+interface PlaybackIdLike {
+  id?: unknown;
+  policy?: unknown;
+}
+
+/// The public playback id of an asset. Internal embeds add a signed id next to
+/// it, so "the first id" is no longer necessarily the public one.
+export function pickPublicPlaybackId(playbackIds: PlaybackIdLike[] | null | undefined): string | null {
+  const ids = playbackIds ?? [];
+  const isUsable = (p: PlaybackIdLike) => typeof p.id === "string" && p.id.length > 0;
+  const publicId = ids.find((p) => isUsable(p) && p.policy === "public");
+  if (publicId) return publicId.id as string;
+  // Older payloads without a policy field: fall back to the first id that is not signed.
+  const unsigned = ids.find((p) => isUsable(p) && p.policy !== "signed");
+  return unsigned ? (unsigned.id as string) : null;
 }
 
 export class MuxVideoProvider implements VideoProvider {
@@ -24,9 +44,15 @@ export class MuxVideoProvider implements VideoProvider {
   };
 
   private readonly client: Mux;
+  private readonly signingKey: SigningKey | null;
 
   constructor(credentials: MuxCredentials) {
     this.client = new Mux({ tokenId: credentials.tokenId, tokenSecret: credentials.tokenSecret });
+    this.signingKey = credentials.signingKey ?? null;
+  }
+
+  get canSignPlayback(): boolean {
+    return this.signingKey !== null;
   }
 
   async checkConnection(): Promise<void> {
@@ -54,7 +80,7 @@ export class MuxVideoProvider implements VideoProvider {
       status: upload.status,
       assetCreated: upload.status === "asset_created",
       assetId,
-      playbackId: asset.playback_ids?.[0]?.id ?? null,
+      playbackId: pickPublicPlaybackId(asset.playback_ids),
     };
   }
 
@@ -94,6 +120,43 @@ export class MuxVideoProvider implements VideoProvider {
 
   captionUrl(playbackId: string, trackId: string): string {
     return buildMuxSubtitleUrl(playbackId, trackId);
+  }
+
+  async ensureSignedPlaybackId(assetId: string): Promise<string> {
+    const asset = await this.client.video.assets.retrieve(assetId);
+    const existing = asset.playback_ids?.find((p) => p.policy === "signed" && p.id);
+    if (existing?.id) return existing.id;
+    const created = await this.client.video.assets.createPlaybackId(assetId, { policy: "signed" });
+    return created.id;
+  }
+
+  async rotatePublicPlaybackId(assetId: string): Promise<string> {
+    const asset = await this.client.video.assets.retrieve(assetId);
+    const created = await this.client.video.assets.createPlaybackId(assetId, { policy: "public" });
+    for (const playback of asset.playback_ids ?? []) {
+      if (playback.policy === "public" && playback.id && playback.id !== created.id) {
+        await this.client.video.assets.deletePlaybackId(assetId, playback.id);
+      }
+    }
+    return created.id;
+  }
+
+  async signPlaybackToken(signedPlaybackId: string, ttlSeconds: number): Promise<string> {
+    if (!this.signingKey) throw new SigningKeyMissingError();
+    return this.client.jwt.signPlaybackId(signedPlaybackId, {
+      keyId: this.signingKey.keyId,
+      keySecret: this.signingKey.privateKey,
+      type: "video",
+      expiration: `${ttlSeconds}s`,
+    });
+  }
+
+  async createSigningKey(): Promise<SigningKey> {
+    const key = await this.client.system.signingKeys.create();
+    if (!key.id || !key.private_key) {
+      throw new Error("Mux returnerede ikke en komplet signeringsnøgle.");
+    }
+    return { keyId: key.id, privateKey: key.private_key };
   }
 }
 

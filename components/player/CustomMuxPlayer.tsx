@@ -52,6 +52,8 @@ export interface CustomMuxPlayerProps {
   playbackId?: string;
   /// Direct video URL (MP4/WebM file or HLS playlist) for versions that use a link.
   src?: string;
+  /// Signed playback token for a signed Mux playback id (internal projects).
+  playbackToken?: string;
   poster?: string;
   videoTitle?: string;
   subtitles?: CustomPlayerSubtitleTrack[];
@@ -93,6 +95,7 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
     variantId,
     playbackId,
     src,
+    playbackToken,
     poster,
     videoTitle,
     subtitles,
@@ -487,7 +490,11 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
               // plain MP4 on a server without CORS headers still plays. Subtitle tracks are
               // served from our own origin, so they do not need it either.
               { src, "disable-tracking": "" }
-            : { "playback-id": playbackId, crossorigin: "anonymous" })}
+            : {
+                "playback-id": playbackId,
+                crossorigin: "anonymous",
+                ...(playbackToken ? { "playback-token": playbackToken } : {}),
+              })}
           stream-type="on-demand"
           poster={poster}
           playsinline=""

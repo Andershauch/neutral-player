@@ -10,7 +10,11 @@ export * from "@/lib/video/direct-url";
 export async function findVideoProvider(): Promise<VideoProvider | null> {
   const config = await getMuxConfig();
   if (!config.tokenId.value || !config.tokenSecret.value) return null;
-  return new MuxVideoProvider({ tokenId: config.tokenId.value, tokenSecret: config.tokenSecret.value });
+  return new MuxVideoProvider({
+    tokenId: config.tokenId.value,
+    tokenSecret: config.tokenSecret.value,
+    signingKey: config.signingKey.value,
+  });
 }
 
 export async function getVideoProvider(): Promise<VideoProvider> {

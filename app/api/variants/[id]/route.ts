@@ -118,6 +118,8 @@ export async function PATCH(
           muxAssetId: assetId,
           muxPlaybackId: playbackId ?? undefined,
           muxUploadId: uploadId,
+          // A new asset needs its own signed playback id (created on demand).
+          muxSignedPlaybackId: null,
           // A variant has one video source; an upload replaces a link.
           sourceUrl: null,
         },
