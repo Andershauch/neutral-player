@@ -6,6 +6,7 @@ import { resolveThemeForOrganization } from "@/lib/theme";
 import { buildThemeCssVars } from "@/lib/theme-css";
 import { DEFAULT_THEME_TOKENS } from "@/lib/theme-schema";
 import { readStoredTranscript } from "@/lib/transcript";
+import { getVariantVideoSource } from "@/lib/video/direct-url";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -36,6 +37,7 @@ export default async function EmbedPage({ params }: PageProps) {
               lang: true,
               title: true,
               muxPlaybackId: true,
+              sourceUrl: true,
               posterFrameUrl: true,
               transcript: true,
               subtitles: {
@@ -86,7 +88,7 @@ export default async function EmbedPage({ params }: PageProps) {
   const allVariants = embed.groups.flatMap((g) => g.variants);
   // Validate the stored JSON before it reaches the client; bad data simply means no text version.
   const readyVariants = allVariants
-    .filter((v) => v.muxPlaybackId !== null)
+    .filter((v) => getVariantVideoSource(v) !== null)
     .map((v) => ({ ...v, transcript: readStoredTranscript(v.transcript) }));
 
   if (readyVariants.length === 0) {

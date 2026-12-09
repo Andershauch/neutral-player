@@ -48,7 +48,10 @@ export interface CustomMuxPlayerHandle {
 
 export interface CustomMuxPlayerProps {
   variantId: string;
-  playbackId: string;
+  /// Mux playback id. Ignored when `src` is set.
+  playbackId?: string;
+  /// Direct video URL (MP4/WebM file or HLS playlist) for versions that use a link.
+  src?: string;
   poster?: string;
   videoTitle?: string;
   subtitles?: CustomPlayerSubtitleTrack[];
@@ -89,6 +92,7 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
   {
     variantId,
     playbackId,
+    src,
     poster,
     videoTitle,
     subtitles,
@@ -275,7 +279,7 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
       textTracks.removeEventListener("change", syncCaptions);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, playbackId]);
+  }, [mounted, playbackId, src]);
 
   // Loefter browserens native undertekster op over vores kontrolbjaelke.
   // <mux-video> har (i modsaetning til det gamle mux-player-skin) IKKE sin
@@ -478,10 +482,14 @@ const CustomMuxPlayer = forwardRef<CustomMuxPlayerHandle, CustomMuxPlayerProps>(
       {mounted ? (
         <mux-video
           ref={videoRef}
-          playback-id={playbackId}
+          {...(src
+            ? // A link is played as-is: no Mux Data tracking, and no CORS request mode, so a
+              // plain MP4 on a server without CORS headers still plays. Subtitle tracks are
+              // served from our own origin, so they do not need it either.
+              { src, "disable-tracking": "" }
+            : { "playback-id": playbackId, crossorigin: "anonymous" })}
           stream-type="on-demand"
           poster={poster}
-          crossorigin="anonymous"
           playsinline=""
           className="h-full w-full object-contain"
           style={{ width: "100%", height: "100%" }}

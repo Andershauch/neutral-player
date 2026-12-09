@@ -18,6 +18,7 @@ declare module "react" {
         "playback-id"?: string;
         "stream-type"?: string;
         "env-key"?: string;
+        "disable-tracking"?: string;
         crossorigin?: string;
         playsinline?: string;
       };
