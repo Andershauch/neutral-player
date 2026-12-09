@@ -51,7 +51,7 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
   - `lib/settings`: tabellen `AppSetting` (migration `20261207140000_add_app_settings`, additiv). Hemmeligheder krypteres med AES-256-GCM.
   - Rækkefølge: værdi gemt i appen, ellers miljøvariabel (`MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_WEBHOOK_SECRET`), ellers ingen. Eksisterende installationer virker derfor uændret.
   - `/admin/settings` (ejer og admin): viser hvor hver værdi kommer fra, gem, test forbindelsen og fjern gemte nøgler. Ændringer skrives i aktivitetsloggen. `/setup` har en valgfri sektion til Mux-nøgler.
-- Mangler (flyttet til senere faser): mail-indstillinger (fase 5) og offentlig URL i appen (fase 7). `.env` skal derfor stadig have `NEXTAUTH_URL` og evt. mail-nøgler.
+- Mangler (flyttet til senere faser): mail-indstillinger (landet i fase 5) og offentlig URL i appen (fase 7). `.env` skal derfor stadig have `NEXTAUTH_URL`.
 - Bemærk: skiftes `NEXTAUTH_SECRET`, kan gemte hemmeligheder ikke længere læses og skal indtastes igen.
 
 ### Fase 3: Direkte link som videokilde
@@ -90,8 +90,16 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
   - Ikke testet mod rigtig Mux i e2e (kun enhedstest af token-signeringen). Bør prøves manuelt med en rigtig signeringsnøgle.
 
 ### Fase 5: Mail
-**Status:** `TODO`
+**Status:** `DONE`
 - Mail bag et interface med Resend og SMTP. Appen fungerer uden mail (invitationslinks kan kopieres).
+- Landet 2026-12-09:
+  - `lib/mail`: `MailTransport` med `ResendMailTransport` (HTTP-API) og `SmtpMailTransport` (nodemailer 7, samme hovedversion som next-auth forventer). `sendMail` kaster aldrig: uden opsætning eller ved fejl returnerer den `not-configured` eller `provider-error`, og kalderen viser et link i stedet.
+  - Indstillinger: ny boks "Mail (valgfrit)" med udbyder (ingen, SMTP, Resend), afsender, Resend-nøgle eller SMTP-server, port, TLS, brugernavn og adgangskode. Resend-nøgle og SMTP-adgangskode gemmes krypteret. Knap til at sende en testmail, som viser udbyderens fejl. Ændringer skrives i aktivitetsloggen.
+  - Setup-guiden har en valgfri sektion "Mail (valgfrit)" med de samme felter.
+  - Fallback til miljøvariabler, når intet er gemt i appen: `RESEND_API_KEY`, eller `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`. Afsender fra `MAIL_FROM` eller den gamle `INVITE_FROM_EMAIL`. Indstillingerne læses som et samlet sæt, så en værdi fra appen aldrig blandes med en fra `.env`.
+  - Invitationer: når mailen ikke sendes, siger appen hvorfor (ikke sat op eller fejl hos udbyderen) og viser invitationslinket til kopiering.
+  - `VERIFY_FROM_EMAIL` bruges ikke længere; bekræftelsesmails bruger samme afsender som resten.
+- Automatiske tests sender aldrig rigtig mail: enhedstests bruger en falsk `fetch` og nodemailers `jsonTransport`, og e2e-testen peger SMTP på en lukket lokal port.
 
 ### Fase 6: White-label og embed
 **Status:** `TODO`
@@ -133,3 +141,4 @@ Tages op, når planen giver plads. Står ikke i vejen for faserne ovenfor.
 - 2026-12-09: Interne videoer: `Embed.isInternal`. Domænetjekket er strengt for interne projekter (ingen `*`, ingen manglende Referer).
 - 2026-12-09: Signerede links: Mux-signerede afspilnings-id'er med 2-timers tokens; link-versioner via en HMAC-signeret viderestilling. Det offentlige Mux-id roteres, når et projekt bliver internt.
 - 2026-12-09: Mux-signeringsnøglen er en indstilling for sig (oprettes automatisk eller indsættes) og fjernes ikke sammen med Mux-tokenet.
+- 2026-12-09: Mail: Resend via HTTP-API og SMTP via nodemailer 7 bag `lib/mail`. Mailindstillinger løses som et samlet sæt (app eller `.env`, aldrig blandet). Uden mail viser invitationer et link.
