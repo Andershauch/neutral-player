@@ -145,6 +145,9 @@ model Variant {
   muxUploadId     String?
   muxPlaybackId   String?
   muxAssetId      String?
+  /// Direct video URL (MP4/WebM file or HLS playlist) hosted elsewhere. Set
+  /// instead of a Mux upload; see lib/video/direct-url.ts.
+  sourceUrl       String?  @db.Text
   posterFrameUrl  String?
   dreamBrokerUrl  String?
   // Duration reported by Mux.

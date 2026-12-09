@@ -3,6 +3,7 @@ import { MuxVideoProvider } from "@/lib/video/mux";
 import { VideoProviderNotConfiguredError, type VideoProvider } from "@/lib/video/types";
 
 export * from "@/lib/video/types";
+export * from "@/lib/video/direct-url";
 
 /// Returns the configured video provider, or null when no credentials exist.
 /// Settings are read per call, so changes on the settings page apply at once.

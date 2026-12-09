@@ -1,8 +1,9 @@
 import type { SubtitleLanguageCode } from "@/lib/subtitles";
 
-/// The video provider abstraction. Mux is the first implementation; a direct
-/// URL provider (MP4/HLS) follows in a later phase. Provider-specific ids are
-/// still stored in the Variant.mux* columns for now.
+/// The video provider abstraction for uploaded video. Mux is the only
+/// implementation; provider-specific ids are still stored in the Variant.mux*
+/// columns. A variant can instead point at a direct URL (MP4/HLS hosted
+/// elsewhere), which needs no provider: see lib/video/direct-url.ts.
 
 export type VideoProviderId = "mux";
 
