@@ -49,6 +49,30 @@ export function parseVideoSettingsInput(
   };
 }
 
+export type SigningKeyParse = { ok: true; value: { keyId: string; privateKey: string } } | { ok: false; error: string };
+
+/// A Mux signing key entered by hand: the key id and the base64-encoded private
+/// key exactly as Mux shows them when the key is created.
+export function parseSigningKeyInput(raw: unknown): SigningKeyParse {
+  const body = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const keyId = readString(body, "keyId") ?? "";
+  const privateKey = (readString(body, "privateKey") ?? "").replace(/\s+/g, "");
+  if (!keyId || !privateKey) {
+    return { ok: false, error: "Angiv både nøgle-ID og privat nøgle." };
+  }
+  if (keyId.length > MAX_LENGTH || !/^[A-Za-z0-9]+$/.test(keyId)) {
+    return { ok: false, error: "Nøgle-ID'et ser ikke rigtigt ud." };
+  }
+  if (privateKey.length > 10_000 || !/^[A-Za-z0-9+/]+=*$/.test(privateKey)) {
+    return { ok: false, error: "Den private nøgle skal indsættes, som Mux viser den (base64)." };
+  }
+  const decoded = Buffer.from(privateKey, "base64").toString("utf8");
+  if (!decoded.includes("PRIVATE KEY-----")) {
+    return { ok: false, error: "Den private nøgle skal indsættes, som Mux viser den (base64)." };
+  }
+  return { ok: true, value: { keyId, privateKey } };
+}
+
 export function hasAnyVideoSetting(input: VideoSettingsInput): boolean {
   return Boolean(input.tokenId || input.tokenSecret || input.webhookSecret);
 }

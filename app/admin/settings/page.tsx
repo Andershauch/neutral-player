@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import AppPageHeader from "@/components/navigation/AppPageHeader";
 import VideoSettingsCard from "@/components/admin/VideoSettingsCard";
+import SigningKeyCard from "@/components/admin/SigningKeyCard";
 import { getOrgContextForSettings } from "@/lib/authz";
 import { getVideoSettingsView } from "@/lib/settings/video-settings";
 
@@ -22,6 +23,10 @@ export default async function SettingsPage() {
         description="Indstillinger for hele installationen. Hemmelige nøgler gemmes krypteret i databasen."
       />
       <VideoSettingsCard initial={videoSettings} />
+      <SigningKeyCard
+        initial={videoSettings.signingKey}
+        muxConfigured={videoSettings.tokenId.source !== "none" && videoSettings.tokenSecret.source !== "none"}
+      />
     </div>
   );
 }

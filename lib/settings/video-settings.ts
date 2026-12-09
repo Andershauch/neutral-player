@@ -8,6 +8,8 @@ export interface VideoSettingsView {
   tokenId: { value: string | null; source: SettingSource };
   tokenSecret: { isSet: boolean; source: SettingSource };
   webhookSecret: { isSet: boolean; source: SettingSource };
+  /// Only the key id is shown; the private key never leaves the server.
+  signingKey: { keyId: string | null; source: SettingSource };
 }
 
 /// What the settings page may show. Secrets never leave the server.
@@ -18,7 +20,15 @@ export async function getVideoSettingsView(): Promise<VideoSettingsView> {
     tokenId: { value: config.tokenId.value, source: config.tokenId.source },
     tokenSecret: { isSet: Boolean(config.tokenSecret.value), source: config.tokenSecret.source },
     webhookSecret: { isSet: Boolean(config.webhookSecret.value), source: config.webhookSecret.source },
+    signingKey: { keyId: config.signingKey.value?.keyId ?? null, source: config.signingKey.source },
   };
+}
+
+export async function saveSigningKey(key: { keyId: string; privateKey: string } | null): Promise<void> {
+  await writeSettings({
+    [SETTING_KEYS.muxSigningKeyId]: key?.keyId ?? null,
+    [SETTING_KEYS.muxSigningKeyPrivate]: key?.privateKey ?? null,
+  });
 }
 
 export async function saveVideoSettings(input: VideoSettingsInput, db?: Prisma.TransactionClient): Promise<void> {
@@ -38,4 +48,5 @@ export async function clearVideoSettings(): Promise<void> {
     [SETTING_KEYS.muxTokenSecret]: null,
     [SETTING_KEYS.muxWebhookSecret]: null,
   });
+  // The signing key has its own card and is removed separately.
 }
