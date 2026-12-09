@@ -19,6 +19,7 @@ interface ProjectListClientProps {
     groups?: Array<{
       variants: Array<{
         muxPlaybackId: string | null;
+        sourceUrl?: string | null;
         posterFrameUrl?: string | null;
       }>;
     }>;
@@ -164,7 +165,7 @@ function projectHasReadyVariant(project: ProjectListClientProps["initialProjects
     return false;
   }
 
-  return (project.groups || []).some((group) => group.variants.some((variant) => Boolean(variant.muxPlaybackId)));
+  return (project.groups || []).some((group) => group.variants.some((variant) => Boolean(variant.muxPlaybackId || variant.sourceUrl)));
 }
 
 function PosterFramePattern({

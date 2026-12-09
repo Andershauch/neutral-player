@@ -5,6 +5,7 @@ import CreateProjectButton from "@/components/admin/CreateProjectButton";
 import AppPageHeader from "@/components/navigation/AppPageHeader";
 import Card from "@/components/ui/Card";
 import { getOrgContextForContentEdit } from "@/lib/authz";
+import { PLAYABLE_VARIANT_WHERE } from "@/lib/video/direct-url";
 
 const ProjectListClient = dynamicImport(() => import("@/components/admin/ProjectListClient"), {
   loading: () => (
@@ -31,11 +32,12 @@ export default async function ProjectsPage() {
       groups: {
         select: {
           variants: {
-            where: { muxPlaybackId: { not: null } },
+            where: PLAYABLE_VARIANT_WHERE,
             orderBy: { sortOrder: "asc" },
             take: 6,
             select: {
               muxPlaybackId: true,
+              sourceUrl: true,
               posterFrameUrl: true,
             },
           },

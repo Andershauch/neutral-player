@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { markActivationStep } from "@/lib/activation";
+import { PLAYABLE_VARIANT_WHERE } from "@/lib/video/direct-url";
 
 export type OnboardingStep = "project_created" | "variant_uploaded" | "copied_embed" | "completed";
 
@@ -58,7 +59,7 @@ export async function getOnboardingStatus(orgId: string) {
     prisma.variant.count({
       where: {
         organizationId: orgId,
-        muxPlaybackId: { not: null },
+        ...PLAYABLE_VARIANT_WHERE,
       },
     }),
     prisma.auditLog.findFirst({

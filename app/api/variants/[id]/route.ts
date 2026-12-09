@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getOrgContextForContentEdit } from "@/lib/authz";
-import { findVideoProvider, getVideoProvider } from "@/lib/video";
+import { findVideoProvider, getVideoProvider, parseSourceUrl } from "@/lib/video";
 import { markOnboardingStep } from "@/lib/onboarding";
 import { buildRateLimitKey, checkRateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 
@@ -87,7 +87,7 @@ export async function PATCH(
     const { id } = await params;
     const existing = await prisma.variant.findFirst({
       where: { id, organizationId: orgCtx.orgId },
-      select: { id: true },
+      select: { id: true, muxPlaybackId: true, muxAssetId: true, sourceUrl: true },
     });
     if (!existing) {
       return NextResponse.json({ error: "Variant ikke fundet" }, { status: 404 });
@@ -118,6 +118,8 @@ export async function PATCH(
           muxAssetId: assetId,
           muxPlaybackId: playbackId ?? undefined,
           muxUploadId: uploadId,
+          // A variant has one video source; an upload replaces a link.
+          sourceUrl: null,
         },
       });
 
@@ -139,6 +141,67 @@ export async function PATCH(
           step: "variant_uploaded",
         });
       }
+      return NextResponse.json(updated);
+    }
+
+    if ("sourceUrl" in json) {
+      const rawSourceUrl = (json as { sourceUrl?: unknown }).sourceUrl;
+      const actor = await prisma.user.findUnique({
+        where: { id: orgCtx.userId },
+        select: { name: true, email: true },
+      });
+      const userName = actor?.name || actor?.email || null;
+
+      if (rawSourceUrl === null || rawSourceUrl === "") {
+        const updated = await prisma.variant.update({
+          where: { id },
+          data: { sourceUrl: null },
+        });
+        if (existing.sourceUrl) {
+          await prisma.auditLog.create({
+            data: {
+              organizationId: orgCtx.orgId,
+              userId: orgCtx.userId,
+              userName,
+              action: "FJERN_VIDEOLINK",
+              target: `Variant ${updated.title || updated.id} (${updated.lang.toUpperCase()})`,
+            },
+          });
+        }
+        return NextResponse.json(updated);
+      }
+
+      if (existing.muxPlaybackId || existing.muxAssetId) {
+        return NextResponse.json(
+          { error: "Denne version har allerede en uploadet video. Opret en ny version for at bruge et link." },
+          { status: 409 }
+        );
+      }
+
+      const parsed = parseSourceUrl(rawSourceUrl);
+      if (!parsed.ok) {
+        return NextResponse.json({ error: parsed.error }, { status: 400 });
+      }
+
+      const updated = await prisma.variant.update({
+        where: { id },
+        data: { sourceUrl: parsed.url },
+      });
+      await prisma.auditLog.create({
+        data: {
+          organizationId: orgCtx.orgId,
+          userId: orgCtx.userId,
+          userName,
+          action: "TILFOEJ_VIDEOLINK",
+          target: `Variant ${updated.title || updated.id} (${updated.lang.toUpperCase()})`,
+        },
+      });
+      await markOnboardingStep({
+        orgId: orgCtx.orgId,
+        userId: orgCtx.userId,
+        userName,
+        step: "variant_uploaded",
+      });
       return NextResponse.json(updated);
     }
 

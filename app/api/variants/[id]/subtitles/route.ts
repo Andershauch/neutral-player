@@ -36,11 +36,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     const variant = await prisma.variant.findFirst({
       where: { id: variantId, organizationId: orgCtx.orgId },
-      select: { id: true, muxAssetId: true },
+      select: { id: true, muxAssetId: true, sourceUrl: true },
     });
 
     if (!variant) {
       return NextResponse.json({ error: "Sprogversionen blev ikke fundet." }, { status: 404 });
+    }
+
+    if (!variant.muxAssetId && variant.sourceUrl) {
+      return NextResponse.json(
+        { error: "Automatiske undertekster kræver en uploadet video. Upload jeres egen .vtt-fil i stedet." },
+        { status: 409 }
+      );
     }
 
     if (!variant.muxAssetId) {

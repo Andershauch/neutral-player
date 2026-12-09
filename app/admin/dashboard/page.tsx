@@ -9,6 +9,7 @@ import { getActivationState } from "@/lib/activation";
 import NextStepCard from "@/components/activation/NextStepCard";
 import Card from "@/components/ui/Card";
 import StatTile from "@/components/ui/StatTile";
+import { PLAYABLE_VARIANT_WHERE } from "@/lib/video/direct-url";
 
 const ProjectListClient = dynamicImport(() => import("@/components/admin/ProjectListClient"), {
   loading: () => (
@@ -37,11 +38,12 @@ export default async function DashboardPage() {
         groups: {
           select: {
             variants: {
-              where: { muxPlaybackId: { not: null } },
+              where: PLAYABLE_VARIANT_WHERE,
               orderBy: { sortOrder: "asc" },
               take: 6,
               select: {
                 muxPlaybackId: true,
+                sourceUrl: true,
                 posterFrameUrl: true,
               },
             },

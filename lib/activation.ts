@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { PLAYABLE_VARIANT_WHERE } from "@/lib/video/direct-url";
 
 /// Trinnene i aktiveringsrejsen, i den rækkefølge de skal tages.
 export type ActivationStepKey = "create_project" | "upload_video" | "share_embed";
@@ -32,7 +33,7 @@ export async function getActivationState({ orgId }: { orgId: string }): Promise<
     }),
     prisma.embed.count({ where: { organizationId: orgId } }),
     prisma.variant.count({
-      where: { organizationId: orgId, muxPlaybackId: { not: null } },
+      where: { organizationId: orgId, ...PLAYABLE_VARIANT_WHERE },
     }),
     prisma.embed.findFirst({
       where: { organizationId: orgId },
