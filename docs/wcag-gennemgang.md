@@ -36,7 +36,7 @@ Status:
 | 1.2.1 Kun lyd / kun video | Opfyldt | Afhænger af indholdet. Tekstversionen kan bruges som alternativ. |
 | 1.2.2 Undertekster | Opfyldt (teknisk) | Uploadede .vtt-filer vises og kan vælges i afspilleren. Det er kundens ansvar at uploade dem. Automatisk genererede undertekster er ikke præcise nok til at opfylde kravet; de udfases (opgave i roadmappen). |
 | 1.2.3 Synstolkning eller alternativ (A) | Opfyldt, hvis kunden laver tekstversion | Tekstversionen har både tale og beskrivelser af det visuelle ("visual"-blokke). |
-| 1.2.5 Synstolkning (AA) | Kræver beslutning | Afspilleren har ikke et særskilt synstolket lydspor. Se "Til beslutning". |
+| 1.2.5 Synstolkning (AA) | Opfyldt via indholdet | Videoerne laves, så speaken siger alt væsentligt, og tekst på skærmen kun er grafisk støtte. Så er der intet visuelt indhold at synstolke, og kriteriet er opfyldt uden et særskilt lydspor (beslutning 2026-12-09). Viser en video noget vigtigt, som ikke bliver sagt, skal der laves en synstolket udgave, som kan uploades som ekstra version (fx "Dansk – synstolket"). |
 | 1.3.1 Information og relationer | Rettet | Felter uden koblet label: login (e-mail, adgangskode), tilføj medlem (e-mail, rolle), opret projekt, ny version (sprog, titel), rollevælger, sprog pr. version, embed-kodefeltet og farvefelterne i branding. |
 | 1.3.5 Identificer inputformål | Rettet | Login har nu `autocomplete="email"` og `current-password`. Opsætningen havde det allerede. |
 | 1.4.1 Brug af farve | Rettet | Det valgte punkt i afspillerens menuer vises nu også med et flueben, ikke kun med farve. |
@@ -68,12 +68,8 @@ Andre åbne fund i admin (ikke borgerrettet):
 
 ## Til beslutning
 
-1. **Synstolkning (1.2.5, AA).** Afspilleren kan ikke skifte til et synstolket lydspor. Der er tre muligheder:
-   - **a)** Kunden uploader den synstolkede udgave som en ekstra version, fx "Dansk – synstolket". Det kan man allerede i dag; der mangler kun en vejledning og evt. et ikon.
-   - **b)** Vi bygger et rigtigt valg af lydspor.
-   - **c)** Det dækkes af tekstversionen alene. Det opfylder kun A-niveauet (1.2.3), ikke AA.
-2. **Kundens farver.** I dag advarer branding-editoren, men tillader at gemme farver med for lav kontrast. Alternativet er at afvise dem.
-3. **Sprogknappernes navn.** Knapperne viser en kode (DA, UK), og skærmlæseren siger nu "Dansk, D A". Vil man undgå, at koden bliver stavet op, skal knappen vise det fulde sprognavn, hvilket fylder mere i afspilleren.
+1. **Kundens farver.** I dag advarer branding-editoren, men tillader at gemme farver med for lav kontrast. Alternativet er at afvise dem.
+2. **Sprogknappernes navn.** Knapperne viser en kode (DA, UK), og skærmlæseren siger nu "Dansk, D A". Vil man undgå, at koden bliver stavet op, skal knappen vise det fulde sprognavn, hvilket fylder mere i afspilleren.
 
 ## Det mangler at blive testet
 
@@ -97,8 +93,9 @@ Offentlige myndigheder skal offentliggøre en tilgængelighedserklæring for der
 Indhold, som vi kan levere til kunden:
 
 - **Overholdelse:** "Delvist i overensstemmelse med WCAG 2.1 AA", indtil punkterne under "Til beslutning" og "Det mangler at blive testet" er afklaret.
+- **Synstolkning:** videoerne er lavet, så speaken siger alt væsentligt, og tekst på skærmen kun er grafisk støtte. Derfor er der ikke behov for et særskilt synstolket lydspor (1.2.5). Det er en forudsætning, kommunen skal holde fast i, når der laves nye videoer.
 - **Ikke-tilgængeligt indhold:**
-  - videoer uden synstolkning (1.2.5)
+  - videoer, hvor billedet viser noget vigtigt, som speaken ikke siger, og som ikke er synstolket (1.2.5)
   - videoer uden uploadede undertekster (1.2.2), hvis kunden har nogen
   - navneboblen ved sprogknapperne (1.4.13)
 - **Metode:** selvevaluering med automatisk test (axe-core) og manuel gennemgang, dato 2026-12-09.
