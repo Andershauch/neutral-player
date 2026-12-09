@@ -24,3 +24,9 @@ test("SaaS-only pages are gone", async ({ page }) => {
     expect(response?.status(), path).toBe(404);
   }
 });
+
+test("health check answers without revealing anything", async ({ request }) => {
+  const response = await request.get("/api/health");
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toEqual({ status: "ok" });
+});
