@@ -54,7 +54,7 @@ export default function CreateProjectModal({ onClose }: CreateProjectModalProps)
         <div className="mb-8 space-y-3">
           <div>
             <h2 className="text-2xl font-bold uppercase tracking-tight text-gray-900">Opret projekt</h2>
-            <p className="mt-2 text-[10px] font-black uppercase tracking-widest text-gray-400">
+            <p className="mt-2 text-[10px] font-black uppercase tracking-widest text-gray-600">
               Giv dit nye videoprojekt et navn
             </p>
           </div>
@@ -67,8 +67,9 @@ export default function CreateProjectModal({ onClose }: CreateProjectModalProps)
 
         <div className="space-y-6">
           <div>
-            <label className="mb-2 ml-1 block text-[10px] font-black uppercase text-gray-400">Projektnavn</label>
+            <label htmlFor="create-project-modal-name" className="mb-2 ml-1 block text-[10px] font-black uppercase text-gray-600">Projektnavn</label>
             <input
+              id="create-project-modal-name"
               autoFocus
               type="text"
               placeholder="F.eks. Sommerkampagne"
@@ -92,7 +93,7 @@ export default function CreateProjectModal({ onClose }: CreateProjectModalProps)
             <button
               type="button"
               onClick={onClose}
-              className="order-2 flex-1 rounded-2xl px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400 transition-colors hover:bg-gray-50 sm:order-1"
+              className="order-2 flex-1 rounded-2xl px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-600 transition-colors hover:bg-gray-50 sm:order-1"
               disabled={isCreating}
             >
               Annuller

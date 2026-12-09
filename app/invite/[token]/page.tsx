@@ -133,7 +133,7 @@ function InvitePageContent() {
               </div>
 
               <div className="np-section-card-muted">
-                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-500">Det hjælper siden med</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-600">Det hjælper siden med</p>
                 <ul className="mt-4 np-system-list">
                   <li>At vise om invitationen er gyldig, udløbet eller allerede accepteret.</li>
                   <li>At guide dig til login eller konto-oprettelse med den rigtige email.</li>
@@ -144,15 +144,15 @@ function InvitePageContent() {
               {invite.status === "pending" && (
                 <div className="np-data-strip">
                   <div className="np-data-chip">
-                    <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-500">Organisation</p>
+                    <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-600">Organisation</p>
                     <p className="mt-2 text-sm font-semibold text-gray-900">{invite.organizationName || "Ukendt org"}</p>
                   </div>
                   <div className="np-data-chip">
-                    <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-500">Rolle</p>
+                    <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-600">Rolle</p>
                     <p className="mt-2 text-sm font-semibold text-gray-900">{invite.role || "Ikke angivet"}</p>
                   </div>
                   <div className="np-data-chip">
-                    <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-500">Email</p>
+                    <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-600">Email</p>
                     <p className="mt-2 text-sm font-semibold text-gray-900">{invite.email || "Ikke angivet"}</p>
                   </div>
                 </div>
@@ -202,7 +202,7 @@ function InvitePageContent() {
                             Der findes ikke en bruger med denne email endnu. Opret din konto for at acceptere invitationen.
                           </p>
                           <div>
-                            <label htmlFor="invite-name" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+                            <label htmlFor="invite-name" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600">
                               Fulde navn
                             </label>
                             <input
@@ -216,7 +216,7 @@ function InvitePageContent() {
                             />
                           </div>
                           <div>
-                            <label htmlFor="invite-password" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+                            <label htmlFor="invite-password" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600">
                               Adgangskode
                             </label>
                             <input

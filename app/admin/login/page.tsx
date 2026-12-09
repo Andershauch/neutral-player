@@ -45,7 +45,7 @@ export default function LoginPage() {
         <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-3">
             <div>
-              <label htmlFor="email-address" className="text-[10px] font-black uppercase text-gray-400 ml-1">
+              <label htmlFor="email-address" className="text-[10px] font-black uppercase text-gray-600 ml-1">
                 Email
               </label>
               <input
@@ -61,7 +61,7 @@ export default function LoginPage() {
               />
             </div>
             <div>
-              <label htmlFor="password" className="text-[10px] font-black uppercase text-gray-400 ml-1">
+              <label htmlFor="password" className="text-[10px] font-black uppercase text-gray-600 ml-1">
                 Adgangskode
               </label>
               <input

@@ -105,7 +105,9 @@ export default function ProjectListClient({ initialProjects }: ProjectListClient
               <button
                 onClick={() => handleDelete(project.id, project.name)}
                 disabled={isDeleting === project.id}
-                className="flex w-full items-center justify-center rounded-xl border border-transparent p-3 text-gray-300 transition hover:border-red-100 hover:bg-red-50 hover:text-red-500 active:scale-90 sm:w-auto"
+                aria-label={`Slet projektet ${project.name}`}
+                title="Slet projekt"
+                className="flex w-full items-center justify-center rounded-xl border border-transparent p-3 text-gray-500 transition hover:border-red-100 hover:bg-red-50 hover:text-red-500 active:scale-90 sm:w-auto"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="h-5 w-5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-1.851c0-1.03-.784-1.913-1.812-1.947a45.108 45.108 0 0 0-3.322 0c-1.028.034-1.812 0.917-1.812 1.947v1.851m10.5 0a48.009 48.009 0 0 0-9.003 0" />
@@ -120,14 +122,14 @@ export default function ProjectListClient({ initialProjects }: ProjectListClient
         <div className="fixed inset-0 z-[9999] flex items-end justify-center p-4 sm:items-center">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={() => setShowEmbedId(null)} />
           <div className="relative w-full max-w-xl rounded-2xl bg-white p-8 shadow-2xl animate-in slide-in-from-bottom-10 duration-300 sm:zoom-in md:p-10">
-            <button onClick={() => setShowEmbedId(null)} className="absolute right-6 top-6 text-gray-300 transition-colors hover:text-gray-900">
+            <button type="button" aria-label="Luk" onClick={() => setShowEmbedId(null)} className="absolute right-6 top-6 text-gray-500 transition-colors hover:text-gray-900">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
             <div className="mb-8">
               <h2 className="text-2xl font-bold uppercase tracking-tight text-gray-900">Embed-kode</h2>
-              <p className="mt-2 text-[10px] font-black uppercase tracking-widest text-gray-400">Integrér videoafspilleren på din platform</p>
+              <p className="mt-2 text-[10px] font-black uppercase tracking-widest text-gray-600">Integrér videoafspilleren på din platform</p>
             </div>
             <EmbedCodeGenerator
               projectId={showEmbedId}

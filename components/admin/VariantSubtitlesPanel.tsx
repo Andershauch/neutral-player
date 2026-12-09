@@ -147,7 +147,7 @@ export default function VariantSubtitlesPanel({
   return (
     <div className="space-y-3 rounded-xl border border-gray-100 p-3">
       <div>
-        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Undertekster</p>
+        <p className="text-[10px] font-black uppercase tracking-widest text-gray-600">Undertekster</p>
         <p className="mt-1 text-xs text-gray-500">
           Offentlige websites skal leve op til WCAG 2.1 AA. Undertekster vises i afspilleren og kan slås til af
           seeren.
@@ -167,7 +167,7 @@ export default function VariantSubtitlesPanel({
                 <div className="min-w-0">
                   <p className="text-[11px] font-bold uppercase tracking-widest text-gray-700">
                     {subtitle.name}
-                    <span className="ml-1.5 font-semibold normal-case tracking-normal text-gray-400">
+                    <span className="ml-1.5 font-semibold normal-case tracking-normal text-gray-600">
                       {subtitle.source === "uploaded" ? "· egen fil" : "· auto"}
                     </span>
                   </p>
@@ -176,7 +176,7 @@ export default function VariantSubtitlesPanel({
                       isErrored
                         ? "text-red-600"
                         : !subtitle.enabled
-                          ? "text-gray-400"
+                          ? "text-gray-600"
                           : isReady
                             ? "text-emerald-700"
                             : "text-amber-700"
@@ -187,7 +187,7 @@ export default function VariantSubtitlesPanel({
                     {!isReady && !isErrored ? " — kan tage et par minutter" : ""}
                   </p>
                   {subtitle.source === "generated" && isReady ? (
-                    <p className="mt-1 text-[10px] text-gray-400">
+                    <p className="mt-1 text-[10px] text-gray-600">
                       Bagt ind i videoen hos Mux — kan kun slås fra ved at fjerne den helt.
                     </p>
                   ) : null}
@@ -225,7 +225,7 @@ export default function VariantSubtitlesPanel({
           <div className="min-w-[10rem] flex-1">
             <label
               htmlFor={`subtitle-lang-${variantId}`}
-              className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400"
+              className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600"
             >
               Tilføj sprog
             </label>
@@ -272,7 +272,7 @@ export default function VariantSubtitlesPanel({
       {error ? <p className="text-xs font-semibold text-red-600">{error}</p> : null}
 
       <div className="space-y-2 border-t border-gray-100 pt-3">
-        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
+        <p className="text-[10px] font-black uppercase tracking-widest text-gray-600">
           {canAutoCaption ? "Eller upload egen .vtt-fil" : "Upload egen .vtt-fil"}
         </p>
         <p className="text-xs text-gray-500">
@@ -283,7 +283,7 @@ export default function VariantSubtitlesPanel({
           <div className="w-24">
             <label
               htmlFor={`subtitle-upload-lang-${variantId}`}
-              className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400"
+              className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600"
             >
               Sprogkode
             </label>
@@ -299,7 +299,7 @@ export default function VariantSubtitlesPanel({
           <div className="min-w-[10rem] flex-1">
             <label
               htmlFor={`subtitle-upload-name-${variantId}`}
-              className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400"
+              className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600"
             >
               Navn
             </label>

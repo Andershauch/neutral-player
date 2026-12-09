@@ -12,7 +12,7 @@ export default function CreateProjectForm() {
     <Card className="mb-10">
       <div className="mb-6">
         <h2 className="text-xl font-black text-gray-900 uppercase tracking-tight">Opret nyt projekt</h2>
-        <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest mt-1">
+        <p className="text-gray-600 text-[10px] font-black uppercase tracking-widest mt-1">
           Tilføj et nyt videoprojekt til dit dashboard
         </p>
       </div>
@@ -33,10 +33,11 @@ export default function CreateProjectForm() {
         className="flex flex-col sm:flex-row gap-4 items-end"
       >
         <div className="w-full sm:flex-1">
-          <label className="block text-[10px] font-black text-gray-400 uppercase ml-1 mb-2 tracking-widest">
+          <label htmlFor="create-project-name" className="block text-[10px] font-black text-gray-600 uppercase ml-1 mb-2 tracking-widest">
             Navn på projekt
           </label>
           <input
+            id="create-project-name"
             type="text"
             name="name"
             placeholder="F.eks. Onboarding-videoer 2026"

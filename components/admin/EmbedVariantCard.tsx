@@ -274,7 +274,7 @@ export default function EmbedVariantCard({ variant, languages, videoUploadEnable
     <Card className="group relative flex flex-col gap-5 shadow-[0_8px_24px_rgba(15,23,42,0.08)] transition-shadow hover:shadow-md md:gap-6">
       <button
         onClick={deleteVariant}
-        className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-red-100 bg-white text-red-400 transition-colors hover:bg-red-50 hover:text-red-600 md:right-5 md:top-5 md:opacity-0 md:group-hover:opacity-100"
+        className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-red-100 bg-white text-red-700 transition-colors hover:bg-red-50 hover:text-red-600 md:right-5 md:top-5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:focus-visible:opacity-100"
         aria-label="Slet version"
       >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="h-4 w-4">
@@ -284,6 +284,7 @@ export default function EmbedVariantCard({ variant, languages, videoUploadEnable
 
       <div className="flex flex-wrap items-center justify-between gap-3 pr-10">
         <select
+          aria-label="Sprog for denne version"
           value={variant.lang}
           onChange={(e) => updateVariantLang(e.target.value)}
           className="w-fit cursor-pointer appearance-none rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-blue-700 outline-none focus:ring-2 focus:ring-blue-400"
@@ -387,7 +388,7 @@ export default function EmbedVariantCard({ variant, languages, videoUploadEnable
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-gradient-to-br from-gray-100 via-white to-blue-50 p-5 text-center">
             <div className="max-w-sm space-y-2">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">Tilføj video</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-600">Tilføj video</p>
               <p className="text-sm text-gray-600">
                 {videoUploadEnabled
                   ? "Upload en fil, eller brug et link til en video, der ligger et andet sted."
@@ -429,7 +430,7 @@ export default function EmbedVariantCard({ variant, languages, videoUploadEnable
       <div className="space-y-3 rounded-2xl border border-gray-100 bg-gray-50/80 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[10px] font-black uppercase tracking-widest text-gray-500">Posterframe</p>
-          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
+          <p className="text-[10px] font-black uppercase tracking-widest text-gray-600">
             {hasPoster ? "Klar til preview" : "Valgfrit men anbefalet"}
           </p>
         </div>

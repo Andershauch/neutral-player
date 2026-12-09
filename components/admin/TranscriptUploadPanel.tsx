@@ -99,7 +99,7 @@ export default function TranscriptUploadPanel({ embedId, groups }: TranscriptUpl
 
       {hasMultipleGroups ? (
         <div className="flex max-w-xs flex-col gap-2">
-          <label htmlFor="transcript-group" className="ml-1 text-[10px] font-black uppercase tracking-widest text-gray-400">
+          <label htmlFor="transcript-group" className="ml-1 text-[10px] font-black uppercase tracking-widest text-gray-600">
             Gruppe
           </label>
           <select

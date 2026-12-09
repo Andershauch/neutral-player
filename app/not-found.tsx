@@ -19,7 +19,7 @@ export default function NotFoundPage() {
               </div>
 
               <div className="np-section-card-muted">
-                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-500">Typiske årsager</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-600">Typiske årsager</p>
                 <ul className="mt-4 np-system-list">
                   <li>Adressen er tastet forkert eller kopieret ufuldstændigt.</li>
                   <li>Indholdet er flyttet eller fjernet siden linket blev delt.</li>

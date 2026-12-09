@@ -80,10 +80,10 @@ export default async function TeamManagementPage() {
             <table className="min-w-full divide-y divide-gray-100">
               <thead className="bg-gray-50/50">
                 <tr>
-                  <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-400 tracking-widest">Email</th>
-                  <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-400 tracking-widest">Rolle</th>
-                  <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-400 tracking-widest">Udløber</th>
-                  <th className="px-4 md:px-6 py-4 text-right text-[10px] font-black uppercase text-gray-400 tracking-widest">Handling</th>
+                  <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-600 tracking-widest">Email</th>
+                  <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-600 tracking-widest">Rolle</th>
+                  <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-600 tracking-widest">Udløber</th>
+                  <th className="px-4 md:px-6 py-4 text-right text-[10px] font-black uppercase text-gray-600 tracking-widest">Handling</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-50">
@@ -128,10 +128,10 @@ export default async function TeamManagementPage() {
           <table className="min-w-full divide-y divide-gray-100">
             <thead className="bg-gray-50/50">
               <tr>
-                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-400 tracking-widest">Bruger</th>
-                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-400 tracking-widest">Email</th>
-                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-400 tracking-widest">Rolle og adgang</th>
-                <th className="px-4 md:px-6 py-4 text-right text-[10px] font-black uppercase text-gray-400 tracking-widest">Handling</th>
+                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-600 tracking-widest">Bruger</th>
+                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-600 tracking-widest">Email</th>
+                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-600 tracking-widest">Rolle og adgang</th>
+                <th className="px-4 md:px-6 py-4 text-right text-[10px] font-black uppercase text-gray-600 tracking-widest">Handling</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-50">

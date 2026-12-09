@@ -373,7 +373,7 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
                 <span className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-black ${step.done ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-600"}`}>
                   {step.number}
                 </span>
-                <span className={`text-[10px] font-black uppercase tracking-widest ${step.done ? "text-emerald-700" : "text-gray-400"}`}>
+                <span className={`text-[10px] font-black uppercase tracking-widest ${step.done ? "text-emerald-700" : "text-gray-600"}`}>
                   {step.done ? "Klar" : "Næste skridt"}
                 </span>
               </div>
@@ -440,7 +440,7 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
           </div>
 
           <div className="rounded-2xl border border-gray-100 bg-gray-50/80 px-4 py-3 lg:max-w-sm">
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Anbefalet rækkefølge</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-600">Anbefalet rækkefølge</p>
             <p className="mt-2 text-sm text-gray-600">
               Opret først versioner, upload derefter video, og kopier først embed-koden, når mindst én version er klar.
             </p>
@@ -460,8 +460,9 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
         </p>
         <div className="flex flex-col gap-4 md:max-w-5xl md:flex-row md:items-end md:gap-5">
           <div className="flex w-full flex-col gap-2 md:w-[220px]">
-            <label className="ml-1 text-[10px] font-black uppercase tracking-widest text-gray-400">Vælg sprog</label>
+            <label htmlFor="new-version-lang" className="ml-1 text-[10px] font-black uppercase tracking-widest text-gray-600">Vælg sprog</label>
             <select
+              id="new-version-lang"
               value={newLang}
               onChange={(e) => setNewLang(e.target.value)}
               className="w-full appearance-none rounded-2xl border border-blue-100 bg-white p-3.5 text-sm font-bold text-gray-700 outline-none focus:ring-2 focus:ring-blue-400 md:min-w-[180px]"
@@ -474,8 +475,9 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
             </select>
           </div>
           <div className="flex w-full flex-col gap-2 md:flex-1">
-            <label className="ml-1 text-[10px] font-black uppercase tracking-widest text-gray-400">Titel</label>
+            <label htmlFor="new-version-title" className="ml-1 text-[10px] font-black uppercase tracking-widest text-gray-600">Titel</label>
             <input
+              id="new-version-title"
               type="text"
               placeholder="F.eks. Dansk version"
               className="w-full rounded-2xl border border-blue-100 p-3.5 text-sm font-bold outline-none focus:ring-2 focus:ring-blue-400"
@@ -499,7 +501,7 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
       <section id="variant-library" className="space-y-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Trin 3</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-600">Trin 3</p>
             <h3 className="text-xl font-black uppercase tracking-tight text-gray-900">Upload og klargør versioner</h3>
             <p className="text-sm text-gray-600">
               Hver version skal have video, før preview og embed giver mening. Posterframe er valgfri, men anbefalet.
@@ -512,7 +514,7 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
 
         {totalVariants === 0 ? (
           <Card className="border-dashed px-6 py-10 text-center shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Ingen versioner endnu</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-600">Ingen versioner endnu</p>
             <p className="mt-2 text-sm text-gray-600">Opret din første version ovenfor for at komme videre til upload og preview.</p>
           </Card>
         ) : (
@@ -522,7 +524,7 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
                 {((embed.groups?.length ?? 0) > 1 || group.name.toLowerCase() !== "standard") ? (
                   <div className="flex items-center gap-4">
                     <div className="h-px flex-1 bg-gray-100" />
-                    <h2 className="whitespace-nowrap text-[10px] font-black uppercase tracking-[0.3em] text-gray-300">
+                    <h2 className="whitespace-nowrap text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">
                       Gruppe: {group.name}
                     </h2>
                     <div className="h-px flex-1 bg-gray-100" />
@@ -551,7 +553,7 @@ export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorPr
 
                   return (
                     <div className="space-y-3">
-                      <p className="text-xs font-semibold text-gray-500">
+                      <p className="text-xs font-semibold text-gray-600">
                         Træk i håndtaget for at ændre rækkefølgen. Den øverste version er den, der afspilles som standard i embed-koden.
                       </p>
                       {reorderErrors[group.id] ? (
@@ -698,10 +700,10 @@ function CollapsibleSection({
     <Card id={id} padded={false} className="shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
       <button type="button" onClick={onToggle} aria-expanded={expanded} className="flex w-full items-center justify-between gap-3 p-5 text-left md:p-6">
         <div className="space-y-1">
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-500">{kicker}</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-700">{kicker}</p>
           <h3 className="text-lg font-black uppercase tracking-tight text-gray-900 md:text-xl">{title}</h3>
         </div>
-        <span aria-hidden="true" className={`shrink-0 text-gray-400 transition-transform ${expanded ? "rotate-180" : ""}`}>
+        <span aria-hidden="true" className={`shrink-0 text-gray-600 transition-transform ${expanded ? "rotate-180" : ""}`}>
           ▾
         </span>
       </button>
@@ -750,7 +752,7 @@ function SortableVariantItem({
             <circle cx="15" cy="18" r="1.5" />
           </svg>
         </button>
-        <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">
+        <span className="text-[10px] font-black uppercase tracking-widest text-gray-600">
           {position === 1 ? "Afspilles som standard" : `Version ${position}`}
         </span>
       </div>

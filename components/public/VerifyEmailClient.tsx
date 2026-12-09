@@ -55,7 +55,7 @@ export default function VerifyEmailClient({ token }: VerifyEmailClientProps) {
         </div>
 
         <div className="np-section-card-muted">
-          <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-500">Det sker bagefter</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-600">Det sker bagefter</p>
           <ul className="mt-4 np-system-list">
             <li>Du fortsætter til workspace setup uden at miste fremdrift.</li>
             <li>Du kan vælge plan eller gå direkte mod dashboard afhængigt af flowet.</li>
@@ -69,7 +69,7 @@ export default function VerifyEmailClient({ token }: VerifyEmailClientProps) {
           <h2 className="text-3xl font-black uppercase tracking-tighter text-gray-900">
             <BrandName />
           </h2>
-          <p className="mt-2 text-xs font-black uppercase tracking-[0.2em] text-gray-400">Bekræft email</p>
+          <p className="mt-2 text-xs font-black uppercase tracking-[0.2em] text-gray-600">Bekræft email</p>
         </div>
 
         {status === "loading" && <p className="text-center text-sm text-gray-500">Bekræfter din email...</p>}

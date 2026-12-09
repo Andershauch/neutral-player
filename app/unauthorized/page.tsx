@@ -1,6 +1,9 @@
 import Link from "next/link";
 import PublicSiteHeader from "@/components/public/PublicSiteHeader";
 import PublicPageShell from "@/components/public/PublicPageShell";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Ingen adgang" };
 
 export default function UnauthorizedPage() {
   return (
@@ -19,7 +22,7 @@ export default function UnauthorizedPage() {
               </div>
 
               <div className="np-section-card-muted">
-                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-500">Typisk betyder det</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-gray-600">Typisk betyder det</p>
                 <ul className="mt-4 np-system-list">
                   <li>Du mangler administratorrettigheder for den side du prøver at åbne.</li>
                   <li>Du er logget ind med den forkerte konto i forhold til organisation eller invitation.</li>
@@ -39,7 +42,7 @@ export default function UnauthorizedPage() {
 
               <p className="mb-8 text-sm font-medium leading-relaxed text-gray-500">
                 Du er logget ind, men din profil mangler de nødvendige{" "}
-                <span className="font-bold text-red-500">administratorrettigheder</span> for at se denne side.
+                <span className="font-bold text-red-700">administratorrettigheder</span> for at se denne side.
               </p>
 
               <div className="flex flex-col gap-4">

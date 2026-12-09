@@ -29,5 +29,5 @@ export function BrandName() {
 export function PoweredBy({ className = "" }: { className?: string }) {
   const { showProductName } = useBranding();
   if (!showProductName) return null;
-  return <p className={`text-center text-[11px] text-gray-400 ${className}`.trim()}>Drevet af Neutralplayer</p>;
+  return <p className={`text-center text-[11px] text-gray-600 ${className}`.trim()}>Drevet af Neutralplayer</p>;
 }

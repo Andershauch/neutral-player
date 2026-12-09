@@ -23,10 +23,10 @@ export default function AppPageHeader({
   return (
     <Card className="rounded-2xl border-gray-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.08)] bg-gradient-to-br from-white via-white to-blue-50/30">
       {breadcrumbs.length > 0 ? (
-        <nav aria-label="Brødkrumme" className="mb-4 flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">
+        <nav aria-label="Brødkrumme" className="mb-4 flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-gray-600">
           {breadcrumbs.map((item, index) => (
             <span key={`${item.label}-${index}`} className="inline-flex items-center gap-2">
-              {index > 0 ? <span className="text-gray-300">/</span> : null}
+              {index > 0 ? <span className="text-gray-500">/</span> : null}
               {item.href ? (
                 <Link href={item.href} className="hover:text-blue-600">
                   {item.label}

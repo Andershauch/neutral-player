@@ -59,6 +59,7 @@ export default function RoleSelector({ userId, currentRole, currentUserEmail, ta
   return (
     <div className="relative">
       <select
+        aria-label={`Rolle for ${targetUserEmail ?? "brugeren"}`}
         value={role}
         onChange={handleChange}
         disabled={loading}

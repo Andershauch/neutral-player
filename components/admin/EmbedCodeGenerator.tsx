@@ -54,7 +54,7 @@ export default function EmbedCodeGenerator({
   return (
     <Card tone="muted" className="shadow-inner">
       <div className="mb-4 space-y-2">
-        <h3 className="ml-1 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">
+        <h3 className="ml-1 text-[10px] font-black uppercase tracking-[0.2em] text-gray-600">
           Embed-kode (16:9 responsiv)
         </h3>
         <p className="text-sm text-gray-600">
@@ -71,6 +71,7 @@ export default function EmbedCodeGenerator({
 
       <div className="group relative">
         <textarea
+          aria-label="Embed-kode"
           readOnly
           value={embedCode}
           className="h-40 w-full resize-none rounded-2xl border border-gray-100 bg-white p-4 font-mono text-[11px] leading-relaxed text-gray-600 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 md:h-32 md:text-xs"
@@ -103,7 +104,7 @@ export default function EmbedCodeGenerator({
       <div className="mt-4 space-y-2 px-2">
         <div className="flex items-center gap-2">
           <div className={`h-1.5 w-1.5 rounded-full ${disabled ? "bg-amber-400" : "animate-pulse bg-blue-400"}`} />
-          <p className="text-[10px] font-bold uppercase tracking-tight text-gray-400">
+          <p className="text-[10px] font-bold uppercase tracking-tight text-gray-600">
             {disabled
               ? disabledReason || "Upload mindst én video før du deler projektet."
               : "Tip: Koden tilpasser sig automatisk bredden på din hjemmeside."}

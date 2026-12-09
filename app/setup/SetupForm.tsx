@@ -71,7 +71,7 @@ export default function SetupForm() {
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="organizationName" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+          <label htmlFor="organizationName" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600">
             Organisationens navn
           </label>
           <input
@@ -88,7 +88,7 @@ export default function SetupForm() {
           />
         </div>
         <div>
-          <label htmlFor="email" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+          <label htmlFor="email" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600">
             Administratorens email
           </label>
           <input
@@ -105,7 +105,7 @@ export default function SetupForm() {
           />
         </div>
         <div>
-          <label htmlFor="password" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+          <label htmlFor="password" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600">
             Adgangskode
           </label>
           <input
@@ -123,7 +123,7 @@ export default function SetupForm() {
           />
         </div>
         <details className="np-section-card-muted">
-          <summary className="cursor-pointer text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+          <summary className="cursor-pointer text-[10px] font-black uppercase tracking-[0.2em] text-gray-600">
             Videoudbyder (valgfrit)
           </summary>
           <p className="mt-3 text-xs text-gray-500">
@@ -132,7 +132,7 @@ export default function SetupForm() {
           </p>
           <div className="mt-3 space-y-3">
             <div>
-              <label htmlFor="muxTokenId" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+              <label htmlFor="muxTokenId" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600">
                 Mux token ID
               </label>
               <input
@@ -147,7 +147,7 @@ export default function SetupForm() {
               />
             </div>
             <div>
-              <label htmlFor="muxTokenSecret" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+              <label htmlFor="muxTokenSecret" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600">
                 Mux token secret
               </label>
               <input
@@ -162,7 +162,7 @@ export default function SetupForm() {
               />
             </div>
             <div>
-              <label htmlFor="muxWebhookSecret" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">
+              <label htmlFor="muxWebhookSecret" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600">
                 Mux webhook signing secret (valgfri)
               </label>
               <input
@@ -179,7 +179,7 @@ export default function SetupForm() {
           </div>
         </details>
         <details className="np-section-card-muted">
-          <summary className="cursor-pointer text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+          <summary className="cursor-pointer text-[10px] font-black uppercase tracking-[0.2em] text-gray-600">
             Mail (valgfrit)
           </summary>
           <p className="mt-3 text-xs text-gray-500">

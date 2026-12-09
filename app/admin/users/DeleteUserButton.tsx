@@ -46,7 +46,7 @@ export default function DeleteUserButton({ userId, userName }: Props) {
         text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all
         ${
           isDeleting
-            ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+            ? "bg-gray-100 text-gray-600 cursor-not-allowed"
             : "bg-red-50 text-red-600 hover:bg-red-600 hover:text-white active:scale-95"
         }
       `}

@@ -67,7 +67,7 @@ export default function NextStepCard({ activation, variant = "full" }: NextStepC
                 <div className="min-w-0 flex-1">
                   <p
                     className={`text-xs font-black uppercase tracking-widest ${
-                      step.done ? "text-gray-400 line-through" : "text-gray-800"
+                      step.done ? "text-gray-600 line-through" : "text-gray-800"
                     }`}
                   >
                     {step.title}

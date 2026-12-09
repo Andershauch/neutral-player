@@ -96,7 +96,7 @@ export default function Sidebar() {
         <nav className="flex-1 px-4 pt-24 md:pt-4 space-y-5">
           {sections.map((section) => (
             <div key={section.label} className="space-y-2">
-              <p className="px-5 text-[10px] font-black uppercase tracking-[0.24em] text-gray-400">{section.label}</p>
+              <p className="px-5 text-[10px] font-black uppercase tracking-[0.24em] text-gray-600">{section.label}</p>
               {section.items.map((item) => (
                 <Link
                   key={item.href}
@@ -137,7 +137,7 @@ export default function Sidebar() {
 
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
-            className="w-full px-5 py-4 text-left text-sm font-black uppercase tracking-[0.08em] text-red-500 rounded-2xl border border-gray-100 bg-white hover:bg-red-50 hover:border-red-100 transition-all active:scale-95"
+            className="w-full px-5 py-4 text-left text-sm font-black uppercase tracking-[0.08em] text-red-700 rounded-2xl border border-gray-100 bg-white hover:bg-red-50 hover:border-red-100 transition-all active:scale-95"
           >
             Log ud
           </button>

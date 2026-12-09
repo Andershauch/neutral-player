@@ -44,7 +44,7 @@ export default function VariantSourceUrlForm({ variantId }: VariantSourceUrlForm
         void saveAction.run();
       }}
     >
-      <label htmlFor={`source-url-${variantId}`} className="ml-1 block text-[10px] font-black uppercase text-gray-400">
+      <label htmlFor={`source-url-${variantId}`} className="ml-1 block text-[10px] font-black uppercase text-gray-600">
         Link til video
       </label>
       <div className="flex flex-wrap gap-2">

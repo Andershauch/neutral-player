@@ -66,8 +66,9 @@ export default function AddMemberForm({ canAssignOwner }: AddMemberFormProps) {
 
       <form className="mt-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end" onSubmit={handleSubmit}>
         <div className="md:col-span-6">
-          <label className="block text-[10px] font-black uppercase text-gray-400 mb-1">Email</label>
+          <label htmlFor="add-member-email" className="block text-[10px] font-black uppercase text-gray-600 mb-1">Email</label>
           <input
+            id="add-member-email"
             type="email"
             required
             value={email}
@@ -78,8 +79,9 @@ export default function AddMemberForm({ canAssignOwner }: AddMemberFormProps) {
         </div>
 
         <div className="md:col-span-3">
-          <label className="block text-[10px] font-black uppercase text-gray-400 mb-1">Rolle</label>
+          <label htmlFor="add-member-role" className="block text-[10px] font-black uppercase text-gray-600 mb-1">Rolle</label>
           <select
+            id="add-member-role"
             value={role}
             onChange={(e) => setRole(e.target.value as "admin" | "editor" | "viewer" | "owner")}
             className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-500"

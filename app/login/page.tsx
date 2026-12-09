@@ -69,7 +69,7 @@ function LoginContent() {
               <h2 className="text-3xl font-black uppercase tracking-tighter text-gray-900">
                 <BrandName />
               </h2>
-              <p className="mt-2 text-xs font-black uppercase tracking-[0.2em] text-gray-400">{t.login.heading}</p>
+              <p className="mt-2 text-xs font-black uppercase tracking-[0.2em] text-gray-600">{t.login.heading}</p>
             </div>
 
             {success === "account-created" && (
@@ -82,9 +82,11 @@ function LoginContent() {
 
             <form onSubmit={handleCredentialsLogin} className="space-y-4">
               <div>
-                <label className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">{t.login.email}</label>
+                <label htmlFor="login-email" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600">{t.login.email}</label>
                 <input
+                  id="login-email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -93,9 +95,11 @@ function LoginContent() {
                 />
               </div>
               <div>
-                <label className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-400">{t.login.password}</label>
+                <label htmlFor="login-password" className="mb-1 ml-1 block text-[10px] font-black uppercase text-gray-600">{t.login.password}</label>
                 <input
+                  id="login-password"
                   type="password"
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -117,7 +121,7 @@ function LoginContent() {
                 <div className="w-full border-t border-gray-100" />
               </div>
               <div className="relative flex justify-center text-[10px] font-black uppercase tracking-widest">
-                <span className="bg-white px-4 text-gray-400">{t.login.or}</span>
+                <span className="bg-white px-4 text-gray-600">{t.login.or}</span>
               </div>
             </div>
 
@@ -138,7 +142,7 @@ function LoginContent() {
             )}
 
             <div className="border-t border-gray-50 pt-6 text-center">
-              <p className="text-[11px] font-bold uppercase tracking-tight text-gray-400">{t.login.missingAccount}</p>
+              <p className="text-[11px] font-bold uppercase tracking-tight text-gray-600">{t.login.missingAccount}</p>
               {invite ? (
                 <Link
                   href={`/invite/${encodeURIComponent(invite)}`}
@@ -150,7 +154,7 @@ function LoginContent() {
                 <p className="mt-2 text-xs font-semibold text-gray-500">Bed en administrator om en invitation.</p>
               )}
               <div className="mt-3">
-                <Link href="/" className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-gray-600">
+                <Link href="/" className="text-[10px] font-black uppercase tracking-widest text-gray-600 hover:text-gray-600">
                   {t.login.backToFrontpage}
                 </Link>
               </div>
@@ -169,7 +173,7 @@ export default function LoginPage() {
       fallback={
         <PublicPageShell>
           <PublicSiteHeader />
-          <div className="flex min-h-[60vh] items-center justify-center text-xs font-black uppercase tracking-[0.3em] text-gray-300 animate-pulse">
+          <div className="flex min-h-[60vh] items-center justify-center text-xs font-black uppercase tracking-[0.3em] text-gray-500 animate-pulse">
             {t.login.loading}
           </div>
         </PublicPageShell>
