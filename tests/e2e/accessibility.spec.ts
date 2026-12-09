@@ -30,6 +30,7 @@ const TRANSCRIPT = {
     },
   ],
 };
+const EXTRA_LANGUAGES = ["en", "pl", "ar", "fa", "de", "fo", "gl"];
 const VTT = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:02.000\nVelkommen til videoen.\n";
 
 async function expectNoSeriousViolations(page: Page, name: string) {
@@ -95,6 +96,14 @@ test.describe("WCAG (axe)", () => {
                   },
                 },
                 { title: "Українська", lang: "uk", sortOrder: 1, organizationId, sourceUrl: VIDEO_URL },
+                // More languages than fit on one line on a phone, including right-to-left ones.
+                ...EXTRA_LANGUAGES.map((lang, index) => ({
+                  title: lang,
+                  lang,
+                  sortOrder: index + 2,
+                  organizationId,
+                  sourceUrl: VIDEO_URL,
+                })),
               ],
             },
           },
@@ -136,7 +145,7 @@ test.describe("WCAG (axe)", () => {
     // back when they get keyboard focus.
     const languages = page.getByRole("group", { name: "Vælg sprog" });
     await expect(languages).toHaveCSS("opacity", "0", { timeout: 10_000 });
-    await page.getByRole("button", { name: "Українська, UK" }).focus();
+    await page.getByRole("button", { name: "Українська", exact: true }).focus();
     await expect(languages).toHaveCSS("opacity", "1");
 
     await page.getByRole("button", { name: "Undertekster" }).click();
@@ -160,6 +169,38 @@ test.describe("WCAG (axe)", () => {
     await page.getByRole("button", { name: "Læs videoen som tekst" }).click();
     await expect(page.getByRole("region", { name: "Læs videoen som tekst" })).toBeVisible();
     await expectNoSeriousViolations(page, "embed, tekstversion");
+  });
+
+  test("language buttons show full names and fit a 320px screen", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.route(VIDEO_URL, () => {});
+    await page.goto(`/embed/${embedId}`);
+    const languages = page.getByRole("group", { name: "Vælg sprog" });
+    const danish = languages.getByRole("button", { name: "Dansk", exact: true });
+    await expect(danish).toHaveAttribute("lang", "da");
+    await expect(danish).toHaveAttribute("aria-pressed", "true");
+    const arabic = languages.getByRole("button", { name: "العربية", exact: true });
+    await expect(arabic).toHaveAttribute("lang", "ar");
+    await expect(arabic).toHaveAttribute("dir", "rtl");
+    await expect(languages.getByRole("button", { name: "فارسی", exact: true })).toHaveAttribute("dir", "rtl");
+    await expect(languages.getByRole("button", { name: "Kalaallisut", exact: true })).toHaveAttribute("lang", "kl");
+
+    // Every button is inside the screen (the list wraps instead of scrolling sideways).
+    const buttons = languages.getByRole("button");
+    await expect(buttons).toHaveCount(2 + EXTRA_LANGUAGES.length);
+    for (const box of await buttons.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(320);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+    // Keyboard: Tab reaches the buttons in order and Enter picks a language.
+    await danish.focus();
+    await page.keyboard.press("Tab");
+    await expect(languages.getByRole("button", { name: "Українська", exact: true })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(languages.getByRole("button", { name: "Українська", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expectNoSeriousViolations(page, "embed, 320 px");
   });
 
   test("public pages", async ({ page }) => {
@@ -197,5 +238,22 @@ test.describe("WCAG (axe)", () => {
     await primary.fill("#87a9f4");
     await expect(page.getByText("For lav kontrast til WCAG 2.1 AA:")).toBeVisible();
     await expect(page.getByText(/Hvid tekst på knapper \(Primary\)/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Gem kladde" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Udgiv" })).toBeDisabled();
+
+    // The server refuses the same colours, so the rule cannot be bypassed.
+    const current = (await (await page.request.get("/api/branding/theme")).json()) as {
+      defaultTokens: { colors: Record<string, string> };
+    };
+    const response = await page.request.put("/api/branding/theme", {
+      data: {
+        name: "For lys",
+        tokens: { ...current.defaultTokens, colors: { ...current.defaultTokens.colors, primary: "#87a9f4" } },
+      },
+    });
+    expect(response.status()).toBe(400);
+    const body = (await response.json()) as { error: string; details: string[] };
+    expect(body.error).toContain("for lav kontrast");
+    expect(body.details.join(" ")).toMatch(/Hvid tekst på knapper \(Primary\): \d+,\d+:1/);
   });
 });

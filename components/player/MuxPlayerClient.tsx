@@ -4,7 +4,7 @@ import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import CustomMuxPlayer, { type CustomMuxPlayerHandle } from "@/components/player/CustomMuxPlayer";
 import TranscriptDetails from "@/components/player/TranscriptDetails";
 import { useEmbedHeightReporter } from "@/components/player/useEmbedHeightReporter";
-import type { TranscriptData } from "@/lib/transcript";
+import { getTranscriptDirection, type TranscriptData } from "@/lib/transcript";
 import { parseVttCueStarts } from "@/lib/vtt";
 
 const LANGUAGE_NAMES: Record<string, string> = {
@@ -77,9 +77,9 @@ export default function MuxPlayerClient({
     observer.observe(el);
     return () => observer.disconnect();
   }, [hasAnyTranscript]);
-  // "Lyd" label (~50px) + one 44px button and 12px gap per language + padding, with
+  // "Lyd" label (~50px) + one 40px button and 12px gap per language + padding, with
   // room above and below for the player's own control bar.
-  const verticalColumnHeight = 50 + allVariants.length * 56 + 12 + 160;
+  const verticalColumnHeight = 50 + allVariants.length * 52 + 12 + 160;
   const languageColumnFits = !hasAnyTranscript || (regionHeight !== null && regionHeight >= verticalColumnHeight);
   // Click-to-seek: a transcript block's `cues` are subtitle cue numbers, so the start times come
   // from the variant's own uploaded VTT (same origin). Without a VTT the buttons simply don't show.
@@ -272,7 +272,7 @@ export default function MuxPlayerClient({
       )}
 
       {!playerError && isVariantLoading && (
-        <div role="status" className="absolute inset-0 z-20 flex items-start justify-center pt-10 md:pt-14 bg-black/25 pointer-events-none">
+        <div role="status" className="absolute inset-0 z-20 flex items-end justify-center pb-24 bg-black/25 pointer-events-none">
           <div className="rounded-full bg-black/70 text-white text-[11px] font-bold uppercase tracking-widest px-4 py-2">
             Skifter variant...
           </div>
@@ -289,8 +289,8 @@ export default function MuxPlayerClient({
           }}
           className={`
           absolute z-10 transition-all duration-500 ease-in-out pointer-events-none
-          ${languageColumnFits ? "md:left-auto md:right-2.5 md:top-1/2 md:-translate-y-1/2 md:flex-col md:gap-3 md:bottom-auto md:px-1.5 md:py-1.5" : ""}
-          top-4 left-0 right-0 flex justify-center gap-2 px-4 py-1.5 overflow-x-auto no-scrollbar
+          ${languageColumnFits ? "md:left-auto md:right-2.5 md:top-1/2 md:-translate-y-1/2 md:flex-col md:flex-nowrap md:items-end md:gap-3 md:bottom-auto md:px-1.5 md:py-1.5" : ""}
+          top-3 left-0 right-0 flex flex-wrap items-center justify-center gap-1.5 md:gap-2 px-3 py-1.5
           ${languageControlsVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}
         `}
         >
@@ -298,36 +298,31 @@ export default function MuxPlayerClient({
             Lyd
           </p>
 
-          {allVariants.map((v) => (
-            <div
-              key={v.id}
-              className={`relative flex items-center justify-end group/btn shrink-0 ${
-                languageControlsVisible ? "pointer-events-auto" : "pointer-events-none"
-              }`}
-            >
-              <span className={`hidden ${languageColumnFits ? "md:block" : ""} absolute right-12 px-3 py-1 bg-white text-black text-[10px] font-bold rounded-md opacity-0 group-hover/btn:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-xl`}>
-                {LANGUAGE_NAMES[v.lang] || v.title || v.lang.toUpperCase()}
-              </span>
-
+          {allVariants.map((v) => {
+            const languageName = LANGUAGE_NAMES[v.lang] || v.title || v.lang.toUpperCase();
+            // "gl" is used for Greenlandic in the editor; the HTML language code is "kl".
+            const htmlLang = v.lang === "gl" ? "kl" : v.lang;
+            return (
               <button
+                key={v.id}
                 type="button"
-                lang={v.lang}
-                // The visible code is part of the name (WCAG 2.5.3), after the language's own name.
-                aria-label={`${LANGUAGE_NAMES[v.lang] || v.title || v.lang.toUpperCase()}, ${v.lang.toUpperCase()}`}
+                lang={htmlLang}
+                dir={getTranscriptDirection(htmlLang)}
                 aria-pressed={activeVariant.id === v.id}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleVariantSelect(v);
                 }}
                 className={`
-                  w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-[10px] font-black transition-all duration-300 backdrop-blur-md border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
-                  ${activeVariant.id === v.id ? "bg-white text-black border-white shadow-lg scale-110" : "bg-black/60 text-white border-white/30 hover:bg-white/20 active:scale-90"}
+                  shrink-0 h-8 md:h-10 px-3 md:px-4 rounded-full inline-flex items-center justify-center whitespace-nowrap text-xs md:text-sm font-bold transition-all duration-300 backdrop-blur-md border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
+                  ${languageControlsVisible ? "pointer-events-auto" : "pointer-events-none"}
+                  ${activeVariant.id === v.id ? "bg-white text-black border-white shadow-lg" : "bg-black/60 text-white border-white/30 hover:bg-white/20 active:scale-95"}
                 `}
               >
-                {v.lang.toUpperCase()}
+                {languageName}
               </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -336,13 +331,6 @@ export default function MuxPlayerClient({
           writing-mode: vertical-rl;
           text-orientation: mixed;
           transform: rotate(180deg);
-        }
-        .no-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .no-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
         }
       `}</style>
     </div>

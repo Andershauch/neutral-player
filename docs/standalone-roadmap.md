@@ -176,3 +176,5 @@ Tages op, når planen giver plads. Står ikke i vejen for faserne ovenfor.
 - 2026-12-09: Automatiske WCAG-tests (axe-core) er en del af e2e-suiten og fejler ved alvorlige og kritiske fejl.
 - 2026-12-09: Afspillerens aktive knapper og menupunkter er hvide med mørkt indhold uanset kundens farver, så kontrasten ikke afhænger af branding.
 - 2026-12-09: Synstolkning (WCAG 1.2.5) løses i indholdet: speaken siger alt væsentligt, og tekst på skærmen er kun grafisk støtte. Der bygges ikke et særskilt synstolket lydspor.
+- 2026-12-09: Kundens farver med for lav kontrast (under 4,5:1 for tekst, 3:1 for afspil-ikonet) afvises: editoren kan ikke gemme eller udgive dem, og serveren afviser dem også. Gemte temaer ændres ikke; en gammel kladde med for lav kontrast kan ikke udgives.
+- 2026-12-09: Sprogknapperne i afspilleren viser sprogets eget navn (Dansk, English, Українська, العربية) i stedet for en kode. På smalle skærme brydes de over flere linjer.
