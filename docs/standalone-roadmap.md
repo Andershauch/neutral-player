@@ -116,7 +116,7 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
   - De interne nøgle-etiketter `neutralplayer:app-settings:v1` (kryptering af indstillinger) og `neutralplayer:playback-link:v1` (signerede links). Ændres de, kan gemte hemmeligheder ikke længere læses, og udstedte links bliver ugyldige. De ses aldrig af brugere.
   - Repo- og pakkenavnet `neutral-player` og CSS-klassepræfikset `np-` (ikke synlige for brugere).
 - Begrænsninger:
-  - Der er ingen logo-upload: kun organisationens navn, farver og forbogstavet i faneikonet bruges. Navnet kan i dag ikke ændres efter `/setup` fra admin.
+  - Der er ingen logo-upload: kun organisationens navn, farver og forbogstavet i faneikonet bruges. Navnet kan i dag ikke ændres efter `/setup` fra admin. Begge er noteret som opgaver nedenfor.
 
 ### Fase 7: Installation og drift
 **Status:** `TODO`
@@ -127,6 +127,8 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
 Tages op, når planen giver plads. Står ikke i vejen for faserne ovenfor.
 
 - `TODO` **Kun egne .vtt-undertekster (ingen automatiske):** de auto-genererede undertekster fra Mux virker ikke godt nok. Fjern muligheden for at generere undertekster, så der udelukkende bruges uploadede .vtt-filer. Omfatter knappen "Generér undertekster" i `VariantSubtitlesPanel`, `POST /api/variants/[id]/subtitles` og `requestAutoCaptions` i `lib/video`. Beslut hvad der skal ske med eksisterende auto-genererede spor (beholde, skjule eller slette). Noteret 2026-12-09.
+- `TODO` **Logo-upload:** admin skal kunne uploade organisationens logo, som vises i stedet for navnet i topbjælken, på login og i sidebjælken (og evt. som faneikon). Kræver et sted at gemme filen i en selvhostet installation. Noteret 2026-12-09.
+- `TODO` **Skift organisationens navn:** admin skal kunne ændre navnet efter `/setup` (i dag sættes det kun dér). Navnet bruges i sidetitler, faneikon og topbjælke, så de skal opdateres med det samme. Noteret 2026-12-09.
 
 ## Beslutningslog
 
