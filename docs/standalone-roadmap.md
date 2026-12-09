@@ -87,6 +87,12 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
 **Status:** `TODO`
 - Installérbar pakke (fx Docker Compose), migrationer ved opstart, opgraderingsvejledning, backup og dokumentation.
 
+## Opgaver uden for faserne
+
+Tages op, når planen giver plads. Står ikke i vejen for faserne ovenfor.
+
+- `TODO` **Kun egne .vtt-undertekster (ingen automatiske):** de auto-genererede undertekster fra Mux virker ikke godt nok. Fjern muligheden for at generere undertekster, så der udelukkende bruges uploadede .vtt-filer. Omfatter knappen "Generér undertekster" i `VariantSubtitlesPanel`, `POST /api/variants/[id]/subtitles` og `requestAutoCaptions` i `lib/video`. Beslut hvad der skal ske med eksisterende auto-genererede spor (beholde, skjule eller slette). Noteret 2026-12-09.
+
 ## Beslutningslog
 
 Én linje pr. beslutning, nyeste nederst.
@@ -108,3 +114,4 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
 - 2026-12-07: Værdier gemt i appen vinder over miljøvariabler; miljøvariabler bruges som fallback.
 - 2026-12-09: Direkte link er en videokilde pr. version (`Variant.sourceUrl`), ikke en ny `VideoProvider`: der er intet at uploade eller behandle, så provider-interfacet forbliver for uploadede videoer.
 - 2026-12-09: Serveren henter aldrig et videolink; det valideres kun på form og filendelse.
+- 2026-12-09: Automatiske undertekster skal udfases; kun uploadede .vtt-filer (opgave noteret, ikke lavet).
