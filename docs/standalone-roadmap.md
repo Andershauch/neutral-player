@@ -119,8 +119,17 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
   - Der er ingen logo-upload: kun organisationens navn, farver og forbogstavet i faneikonet bruges. Navnet kan i dag ikke ændres efter `/setup` fra admin. Begge er noteret som opgaver nedenfor.
 
 ### Fase 7: Installation og drift
-**Status:** `TODO`
+**Status:** `DONE`
 - Installérbar pakke (fx Docker Compose), migrationer ved opstart, opgraderingsvejledning, backup og dokumentation.
+- Landet 2026-12-09:
+  - `Dockerfile` (Node 22, Next.js `output: "standalone"` via `NEXT_OUTPUT=standalone`, kører som ikke-root). `docker/entrypoint.sh` kører `prisma migrate deploy` ved hver start og starter derefter appen.
+  - `docker-compose.yml`: `app`, `db` (Postgres 16), `backup` og `caddy` (automatisk HTTPS for `DOMAIN`). `docker-compose.coolify.yml` er den samme uden Caddy, til Coolify.
+  - `.env.example` med kun `DOMAIN`, `POSTGRES_PASSWORD` og `NEXTAUTH_SECRET` (plus valgfri backup-tid, antal dage og tidszone). `PUBLIC_URL` kan overskrive `https://DOMAIN`.
+  - Backup: `docker/backup` tager `pg_dump` hver nat (standard kl. 2, dansk tid) til `./backups` og sletter kopier ældre end 14 dage. Første kopi tages ved start. `docker compose exec backup backup.sh now` tager en ekstra.
+  - `GET /api/health` svarer `{"status":"ok"}`, når appen kan nå databasen. Bruges af Dockers healthcheck.
+  - `docs/installation.md`: vejledning på dansk til en ny Hetzner-server (server, firewall, DNS, Docker, `.env`, første opsætning, Mux-webhook, mail, backup og gendannelse, opdatering, fejlfinding, Coolify).
+  - Afprøvet lokalt med `docker compose` under et separat projektnavn og andre porte, på tomme volumes: build, migrationer fra bunden, HTTPS via Caddy, `/setup` til admin, backup, sletning af gamle kopier og gendannelse.
+- Ikke afprøvet: en rigtig Hetzner-server med rigtigt domæne og Let's Encrypt-certifikat, og Coolify. Images bygges på serveren; de lægges ikke i et registry.
 
 ## Opgaver uden for faserne
 
@@ -159,3 +168,6 @@ Tages op, når planen giver plads. Står ikke i vejen for faserne ovenfor.
 - 2026-12-09: Produktnavnet vises kun, hvis en admin slår "Drevet af Neutralplayer" til; som standard er alt white-label.
 - 2026-12-09: Embed-beskeder hedder `video-embed:*`; de gamle `neutralplayer:*` accepteres fortsat for bagudkompatibilitet.
 - 2026-12-09: Upload af logo og ændring af organisationens navn efter opsætning laves senere (noteret som opgaver).
+- 2026-12-09: Installationen bygger sit image på serveren (`docker compose up -d --build`); der udgives ikke images til et registry indtil videre.
+- 2026-12-09: Migrationer køres automatisk ved hver start af app-containeren.
+- 2026-12-09: Backup er `pg_dump` til en mappe på serveren; kopier uden for serveren er driftens ansvar (beskrevet i installationsvejledningen).
