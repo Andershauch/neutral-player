@@ -5,6 +5,9 @@ import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import { getCurrentOrgContext } from "@/lib/org-context";
 import { prisma } from "@/lib/prisma";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Aktivitetslog" };
 
 export const dynamic = "force-dynamic";
 
@@ -56,16 +59,16 @@ export default async function AuditPage() {
           <table className="min-w-full divide-y divide-gray-100">
             <thead className="bg-gray-50/70">
               <tr>
-                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-400 tracking-widest">
+                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-600 tracking-widest">
                   Tidspunkt
                 </th>
-                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-400 tracking-widest">
+                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-600 tracking-widest">
                   Bruger
                 </th>
-                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-400 tracking-widest">
+                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-600 tracking-widest">
                   Handling
                 </th>
-                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-400 tracking-widest">
+                <th className="px-4 md:px-6 py-4 text-left text-[10px] font-black uppercase text-gray-600 tracking-widest">
                   Target
                 </th>
               </tr>

@@ -6,6 +6,9 @@ import AppPageHeader from "@/components/navigation/AppPageHeader";
 import Card from "@/components/ui/Card";
 import { getOrgContextForContentEdit } from "@/lib/authz";
 import { PLAYABLE_VARIANT_WHERE } from "@/lib/video/direct-url";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Projekter" };
 
 const ProjectListClient = dynamicImport(() => import("@/components/admin/ProjectListClient"), {
   loading: () => (
@@ -59,7 +62,7 @@ export default async function ProjectsPage() {
         <ProjectListClient initialProjects={projects} />
       ) : (
         <Card className="text-center py-20">
-          <p className="text-gray-400 font-bold uppercase text-xs tracking-widest">Ingen projekter endnu</p>
+          <p className="text-gray-600 font-bold uppercase text-xs tracking-widest">Ingen projekter endnu</p>
           <p className="text-gray-500 text-sm mt-1">Klik på Nyt projekt for at komme i gang.</p>
         </Card>
       )}

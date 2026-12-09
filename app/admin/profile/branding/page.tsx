@@ -4,6 +4,9 @@ import BrandingSettingsCard from "@/components/admin/BrandingSettingsCard";
 import AppPageHeader from "@/components/navigation/AppPageHeader";
 import { canManageBrandingRole } from "@/lib/authz";
 import { getCurrentOrgContext } from "@/lib/org-context";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Branding" };
 
 export const dynamic = "force-dynamic";
 

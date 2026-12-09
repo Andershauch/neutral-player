@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import PublicSiteHeader from "@/components/public/PublicSiteHeader";
 import VerifyEmailClient from "@/components/public/VerifyEmailClient";
 import PublicPageShell from "@/components/public/PublicPageShell";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Bekræft e-mail" };
 
 export const revalidate = 300;
 

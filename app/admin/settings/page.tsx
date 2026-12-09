@@ -9,6 +9,9 @@ import { prisma } from "@/lib/prisma";
 import { getOrgContextForSettings } from "@/lib/authz";
 import { getVideoSettingsView } from "@/lib/settings/video-settings";
 import { getMailSettingsView } from "@/lib/settings/mail-settings";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Indstillinger" };
 
 export const dynamic = "force-dynamic";
 

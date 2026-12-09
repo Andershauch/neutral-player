@@ -11,6 +11,9 @@ import StatTile from "@/components/ui/StatTile";
 import { canManageBrandingRole } from "@/lib/authz";
 import { getCurrentOrgContext } from "@/lib/org-context";
 import { getActivationState } from "@/lib/activation";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Profil" };
 
 export const dynamic = "force-dynamic";
 

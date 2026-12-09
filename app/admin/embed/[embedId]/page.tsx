@@ -5,6 +5,9 @@ import EmbedEditor from "@/components/admin/EmbedEditor";
 import AppPageHeader from "@/components/navigation/AppPageHeader";
 import { getOrgContextForContentEdit } from "@/lib/authz";
 import { findVideoProvider } from "@/lib/video";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Rediger projekt" };
 
 interface PageProps {
   params: Promise<{

@@ -3,6 +3,9 @@ import PublicPageShell from "@/components/public/PublicPageShell";
 import PublicSiteHeader from "@/components/public/PublicSiteHeader";
 import { isSetupComplete } from "@/lib/setup";
 import SetupForm from "./SetupForm";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Opsætning" };
 
 export const dynamic = "force-dynamic";
 

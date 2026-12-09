@@ -10,6 +10,9 @@ import NextStepCard from "@/components/activation/NextStepCard";
 import Card from "@/components/ui/Card";
 import StatTile from "@/components/ui/StatTile";
 import { PLAYABLE_VARIANT_WHERE } from "@/lib/video/direct-url";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Oversigt" };
 
 const ProjectListClient = dynamicImport(() => import("@/components/admin/ProjectListClient"), {
   loading: () => (
