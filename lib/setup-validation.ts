@@ -1,4 +1,5 @@
 import { parseVideoSettingsInput, type VideoSettingsInput } from "@/lib/settings/video-settings-input";
+import { parseMailSettingsInput, type MailSettingsInput } from "@/lib/settings/mail-settings-input";
 
 /// Pure setup/account validation, shared by the server routes and the client forms.
 export const MIN_PASSWORD_LENGTH = 8;
@@ -9,6 +10,8 @@ export interface SetupInput {
   password: string;
   /// Optional video provider credentials; can also be entered later under Indstillinger.
   video: VideoSettingsInput;
+  /// Optional mail settings; "none" when the section was left empty.
+  mail: MailSettingsInput;
 }
 
 export type SetupValidation =
@@ -40,8 +43,13 @@ export function validateSetupInput(raw: unknown): SetupValidation {
     return { ok: false, error: video.error };
   }
 
+  const mail = parseMailSettingsInput(body.mail);
+  if (!mail.ok) {
+    return { ok: false, error: mail.error };
+  }
+
   return {
     ok: true,
-    value: { organizationName: organizationName.slice(0, 80), email, password, video: video.value },
+    value: { organizationName: organizationName.slice(0, 80), email, password, video: video.value, mail: mail.value },
   };
 }

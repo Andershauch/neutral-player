@@ -4,6 +4,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MIN_PASSWORD_LENGTH } from "@/lib/setup-validation";
+import MailSettingsFields, { EMPTY_MAIL_FORM, type MailFormValues } from "@/components/admin/MailSettingsFields";
 
 export default function SetupForm() {
   const router = useRouter();
@@ -15,6 +16,7 @@ export default function SetupForm() {
     muxTokenSecret: "",
     muxWebhookSecret: "",
   });
+  const [mail, setMail] = useState<MailFormValues>(EMPTY_MAIL_FORM);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -31,7 +33,7 @@ export default function SetupForm() {
       const res = await fetch("/api/setup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, mail }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -174,6 +176,18 @@ export default function SetupForm() {
                 disabled={isLoading}
               />
             </div>
+          </div>
+        </details>
+        <details className="np-section-card-muted">
+          <summary className="cursor-pointer text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+            Mail (valgfrit)
+          </summary>
+          <p className="mt-3 text-xs text-gray-500">
+            Bruges til at sende invitationer. Uden mail kopierer du selv invitationslinket. Kan også sættes op senere
+            under Indstillinger.
+          </p>
+          <div className="mt-3">
+            <MailSettingsFields values={mail} onChange={setMail} disabled={isLoading} />
           </div>
         </details>
         <button

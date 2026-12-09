@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import type { SetupInput } from "@/lib/setup-validation";
 import { hasAnyVideoSetting } from "@/lib/settings/video-settings-input";
 import { saveVideoSettings } from "@/lib/settings/video-settings";
+import { saveMailSettings } from "@/lib/settings/mail-settings";
 
 /// The standalone edition runs exactly one organization. Setup is complete
 /// once that organization exists; until then every visitor is sent to /setup.
@@ -43,6 +44,9 @@ export async function runInitialSetup(input: SetupInput): Promise<{ organization
       data: { organizationId: organization.id, userId: user.id, role: "owner" },
     });
 
+    if (input.mail.provider !== "none") {
+      await saveMailSettings(input.mail, tx);
+    }
     if (hasAnyVideoSetting(input.video)) {
       await saveVideoSettings(input.video, tx);
     }
