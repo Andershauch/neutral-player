@@ -129,7 +129,7 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
   - `GET /api/health` svarer `{"status":"ok"}`, når appen kan nå databasen. Bruges af Dockers healthcheck.
   - `docs/installation.md`: vejledning på dansk til en ny Hetzner-server (server, firewall, DNS, Docker, `.env`, første opsætning, Mux-webhook, mail, backup og gendannelse, opdatering, fejlfinding, Coolify).
   - Afprøvet lokalt med `docker compose` under et separat projektnavn og andre porte, på tomme volumes: build, migrationer fra bunden, HTTPS via Caddy, `/setup` til admin, backup, sletning af gamle kopier og gendannelse.
-- Ikke afprøvet: en rigtig Hetzner-server med rigtigt domæne og Let's Encrypt-certifikat, og Coolify. Images bygges på serveren; de lægges ikke i et registry.
+- Afprøvet 2026-12-09 på en Hetzner-server med Coolify (`docker-compose.coolify.yml`, branch `standalone`): build, migrationer, Let's Encrypt-certifikat via Coolifys proxy og `/api/health`. Ikke afprøvet: den rene server-udgave med Caddy på en rigtig server. Images bygges på serveren; de lægges ikke i et registry.
 
 ## Opgaver uden for faserne
 

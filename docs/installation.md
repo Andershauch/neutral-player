@@ -228,9 +228,11 @@ Platformen bygges igen, starter med den nye version og opdaterer selv databasen.
 
 Bruger I Coolify, er der en færdig fil til det: `docker-compose.coolify.yml`. Den er som den almindelige, men uden Caddy, fordi Coolify selv står for domæne og HTTPS.
 
-1. Opret en ny ressource af typen **Docker Compose** fra jeres Git-repository, og vælg `docker-compose.coolify.yml` som compose-fil.
-2. Under **Environment Variables**: sæt `PUBLIC_URL` (fx `https://video.eksempel.dk`), `POSTGRES_PASSWORD` og `NEXTAUTH_SECRET` (lav dem med `openssl rand -hex 32`).
-3. Giv tjenesten `app` jeres domæne med port 3000.
-4. Deploy. Fortsæt derefter fra trin 9.
+1. Opret en ny ressource: vælg **Public Repository** (eller jeres GitHub-app, hvis repoet er privat).
+2. Skriv repoets adresse med branchen til sidst, fx `https://github.com/ORG/REPO/tree/standalone`. Ved offentlige repos læser Coolify branchen ud fra adressen, og feltet Branch kan ikke ændres.
+3. Vælg Build pack **Docker Compose**, Base directory `/` og Compose file `/docker-compose.coolify.yml`. Tjek at teksten øverst i compose-indholdet starter med "For Coolify".
+4. Under **Add Domain**: Service `app`, Protocol `https`, Domain kun `video.eksempel.dk` (uden `https://` og uden port), Port `3000`.
+5. Under **Environment Variables**: sæt `PUBLIC_URL` (fx `https://video.eksempel.dk`), `POSTGRES_PASSWORD` og `NEXTAUTH_SECRET` (lav dem med `openssl rand -hex 32`). Slå "Build Variable" fra for de to hemmelige værdier; appen skal kun bruge dem, når den kører.
+6. Klik **Deploy**. Første gang tager det et par minutter. Fortsæt derefter fra trin 9.
 
 Backup-filerne ligger i mappen `backups` i Coolifys mappe for ressourcen. Opdatering sker med **Redeploy** i Coolify.
