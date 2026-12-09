@@ -35,6 +35,7 @@ Change rules (fra `default-design-rules.md`, gælder generelt):
 - `lib/settings` — installationsindstillinger i `AppSetting` (hemmeligheder krypteret, nøgle afledt af `NEXTAUTH_SECRET`).
 - `lib/mail` — al mail går gennem `sendMail` (Resend eller SMTP, valgfrit). Kald aldrig Resend eller nodemailer direkte; automatiske tests må ikke sende rigtig mail.
 - `lib/branding.ts` — installationens navn og valget om produktnavnet (white-label). Klientkomponenter bruger `useBranding`/`BrandName` fra `components/BrandingProvider.tsx`; skriv aldrig "Neutralplayer" direkte i en offentlig flade.
+- `lib/contrast.ts` — WCAG-kontrastberegning; branding-editoren advarer med `findThemeContrastProblems`.
 - `lib/prisma.ts` — Prisma client singleton.
 
 ## Test og verifikation
@@ -42,6 +43,7 @@ Change rules (fra `default-design-rules.md`, gælder generelt):
 - `npm run test` — unit + API-contract tests (Vitest). Trygt at køre altid.
 - `npm run test:e2e` — Playwright smoke-suite. Trygt at køre altid, kræver ikke eksterne credentials for kernen (nogle DB-baserede specs kræver kun at `DATABASE_URL` er sat).
 - `npm run test:ci` inkluderer begge — spørg først, jf. `PROJECT_DASHBOARD.md`s note om at dette har "heavy dependencies".
+- WCAG: `tests/e2e/accessibility.spec.ts` kører axe-core på embed, offentlige sider og admin og fejler ved alvorlige/kritiske fejl. Ny UI skal holde den grøn (brug ikke `text-gray-400`/`-300` til tekst; synligt fokus på alt, der kan fokuseres). Status og åbne punkter: `docs/wcag-gennemgang.md`.
 - `npm run perf:budget` — tjekker client-bundle-størrelse mod budget (2600 KB total / 1100 KB pr. chunk), kører allerede i CI.
 - Der findes i dag ingen React-komponent-tests (kun `lib/`-logik i `tests/unit/`). Tilføj dem løbende ved refactors af high-risk logik, ikke som et selvstændigt stort projekt.
 

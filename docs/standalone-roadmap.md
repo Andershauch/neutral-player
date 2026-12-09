@@ -139,6 +139,8 @@ Tages op, når planen giver plads. Står ikke i vejen for faserne ovenfor.
 - `TODO` **Logo-upload:** admin skal kunne uploade organisationens logo, som vises i stedet for navnet i topbjælken, på login og i sidebjælken (og evt. som faneikon). Kræver et sted at gemme filen i en selvhostet installation. Noteret 2026-12-09.
 - `TODO` **Skift organisationens navn:** admin skal kunne ændre navnet efter `/setup` (i dag sættes det kun dér). Navnet bruges i sidetitler, faneikon og topbjælke, så de skal opdateres med det samme. Noteret 2026-12-09.
 
+- `DONE` **WCAG 2.1 AA-gennemgang (første runde):** afspiller, offentlige sider og admin er gennemgået, og klare fejl er rettet (kontrast, labels, synligt fokus, tastatur i menuer, label i navn, sidetitler, statusbeskeder). Automatiske axe-tests ligger i `tests/e2e/accessibility.spec.ts`. Rapport, åbne punkter og udkast til tilgængelighedserklæring: `docs/wcag-gennemgang.md`. Afventer beslutning om synstolkning (1.2.5) og kontrastadvarsel vs. blokering, samt test med skærmlæser. 2026-12-09.
+
 ## Beslutningslog
 
 Én linje pr. beslutning, nyeste nederst.
@@ -171,3 +173,5 @@ Tages op, når planen giver plads. Står ikke i vejen for faserne ovenfor.
 - 2026-12-09: Installationen bygger sit image på serveren (`docker compose up -d --build`); der udgives ikke images til et registry indtil videre.
 - 2026-12-09: Migrationer køres automatisk ved hver start af app-containeren.
 - 2026-12-09: Backup er `pg_dump` til en mappe på serveren; kopier uden for serveren er driftens ansvar (beskrevet i installationsvejledningen).
+- 2026-12-09: Automatiske WCAG-tests (axe-core) er en del af e2e-suiten og fejler ved alvorlige og kritiske fejl.
+- 2026-12-09: Afspillerens aktive knapper og menupunkter er hvide med mørkt indhold uanset kundens farver, så kontrasten ikke afhænger af branding.
