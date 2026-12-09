@@ -8,6 +8,14 @@ export const SETTING_KEYS = {
   muxWebhookSecret: "video.mux.webhookSecret",
   muxSigningKeyId: "video.mux.signingKeyId",
   muxSigningKeyPrivate: "video.mux.signingKeyPrivate",
+  mailProvider: "mail.provider",
+  mailFrom: "mail.from",
+  mailResendApiKey: "mail.resend.apiKey",
+  mailSmtpHost: "mail.smtp.host",
+  mailSmtpPort: "mail.smtp.port",
+  mailSmtpSecure: "mail.smtp.secure",
+  mailSmtpUser: "mail.smtp.user",
+  mailSmtpPassword: "mail.smtp.password",
 } as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
@@ -17,6 +25,8 @@ const SECRET_KEYS = new Set<SettingKey>([
   SETTING_KEYS.muxTokenSecret,
   SETTING_KEYS.muxWebhookSecret,
   SETTING_KEYS.muxSigningKeyPrivate,
+  SETTING_KEYS.mailResendApiKey,
+  SETTING_KEYS.mailSmtpPassword,
 ]);
 
 type Db = Prisma.TransactionClient | typeof prisma;
