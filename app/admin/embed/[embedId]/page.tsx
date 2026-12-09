@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import EmbedEditor from "@/components/admin/EmbedEditor";
 import AppPageHeader from "@/components/navigation/AppPageHeader";
 import { getOrgContextForContentEdit } from "@/lib/authz";
+import { findVideoProvider } from "@/lib/video";
 
 interface PageProps {
   params: Promise<{
@@ -40,6 +41,7 @@ export default async function AdminEmbedPage({ params }: PageProps) {
               lang: true,
               sortOrder: true,
               muxPlaybackId: true,
+              sourceUrl: true,
               posterFrameUrl: true,
               views: true,
               transcript: true,
@@ -57,6 +59,9 @@ export default async function AdminEmbedPage({ params }: PageProps) {
   if (!embed) {
     return notFound();
   }
+
+  // Uploads need a configured video provider; links always work.
+  const videoUploadEnabled = (await findVideoProvider()) !== null;
 
   // The editor only needs to know whether a text version exists, not its content.
   const editorEmbed = {
@@ -94,7 +99,7 @@ export default async function AdminEmbedPage({ params }: PageProps) {
       />
 
       <div className="rounded-2xl border border-gray-200 bg-gray-100 p-4 md:p-6 text-black shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
-        <EmbedEditor embed={editorEmbed} />
+        <EmbedEditor embed={editorEmbed} videoUploadEnabled={videoUploadEnabled} />
       </div>
     </div>
   );

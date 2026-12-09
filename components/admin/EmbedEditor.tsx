@@ -74,6 +74,7 @@ interface EmbedEditorProps {
         lang: string;
         sortOrder: number;
         muxPlaybackId: string | null;
+        sourceUrl: string | null;
         posterFrameUrl: string | null;
         views: number;
         hasTranscript: boolean;
@@ -87,9 +88,11 @@ interface EmbedEditorProps {
       }>;
     }>;
   };
+  /// False when no video provider (Mux) is configured: versions can then only use a link.
+  videoUploadEnabled: boolean;
 }
 
-export default function EmbedEditor({ embed }: EmbedEditorProps) {
+export default function EmbedEditor({ embed, videoUploadEnabled }: EmbedEditorProps) {
   const router = useRouter();
   const [projectName, setProjectName] = useState(embed.name);
   const [nameDraft, setNameDraft] = useState(embed.name);
@@ -121,7 +124,7 @@ export default function EmbedEditor({ embed }: EmbedEditorProps) {
     [embed.groups]
   );
   const totalVariants = variants.length;
-  const readyVariantCount = variants.filter((variant) => Boolean(variant.muxPlaybackId)).length;
+  const readyVariantCount = variants.filter((variant) => Boolean(variant.muxPlaybackId || variant.sourceUrl)).length;
 
   // Optimistisk override af sprogversioners raekkefoelge pr. gruppe, mens en
   // drag'n'drop-sortering gemmes i baggrunden. Filtreret mod den aktuelle
@@ -522,7 +525,7 @@ export default function EmbedEditor({ embed }: EmbedEditorProps) {
                     return (
                       <div className={gridClassName}>
                         {orderedVariants.map((variant) => (
-                          <EmbedVariantCard key={variant.id} variant={variant} languages={LANGUAGES} />
+                          <EmbedVariantCard key={variant.id} variant={variant} languages={LANGUAGES} videoUploadEnabled={videoUploadEnabled} />
                         ))}
                       </div>
                     );
@@ -545,7 +548,7 @@ export default function EmbedEditor({ embed }: EmbedEditorProps) {
                           <div className={gridClassName}>
                             {orderedVariants.map((variant, index) => (
                               <SortableVariantItem key={variant.id} id={variant.id} position={index + 1}>
-                                <EmbedVariantCard variant={variant} languages={LANGUAGES} />
+                                <EmbedVariantCard variant={variant} languages={LANGUAGES} videoUploadEnabled={videoUploadEnabled} />
                               </SortableVariantItem>
                             ))}
                           </div>

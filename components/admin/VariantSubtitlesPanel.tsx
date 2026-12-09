@@ -24,6 +24,8 @@ interface VariantSubtitlesPanelProps {
   variantId: string;
   variantLang: string;
   hasVideo: boolean;
+  /// False for versions that use a link: only uploaded videos can be auto-captioned.
+  canAutoCaption: boolean;
   subtitles: SubtitleItem[];
 }
 
@@ -37,6 +39,7 @@ export default function VariantSubtitlesPanel({
   variantId,
   variantLang,
   hasVideo,
+  canAutoCaption,
   subtitles,
 }: VariantSubtitlesPanelProps) {
   const router = useRouter();
@@ -217,7 +220,7 @@ export default function VariantSubtitlesPanel({
         <p className="text-xs text-gray-500">Der er ingen undertekster på denne version endnu.</p>
       )}
 
-      {available.length > 0 ? (
+      {canAutoCaption && available.length > 0 ? (
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-[10rem] flex-1">
             <label
@@ -252,21 +255,25 @@ export default function VariantSubtitlesPanel({
         </div>
       ) : null}
 
-      {selected?.beta ? (
+      {canAutoCaption && selected?.beta ? (
         <p className="text-[11px] text-amber-700">
           {selected.label} er i beta hos Mux. Læs teksterne igennem før I offentliggør videoen.
         </p>
       ) : null}
 
       {!hasVideo ? (
-        <p className="text-[11px] text-gray-500">Upload en video først, så kan underteksterne genereres.</p>
+        <p className="text-[11px] text-gray-500">Tilføj en video først, så kan I tilføje undertekster.</p>
+      ) : !canAutoCaption ? (
+        <p className="text-[11px] text-gray-500">
+          Videoen afspilles fra et link, så undertekster kan ikke genereres automatisk. Upload jeres egen .vtt-fil.
+        </p>
       ) : null}
 
       {error ? <p className="text-xs font-semibold text-red-600">{error}</p> : null}
 
       <div className="space-y-2 border-t border-gray-100 pt-3">
         <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
-          Eller upload egen .vtt-fil
+          {canAutoCaption ? "Eller upload egen .vtt-fil" : "Upload egen .vtt-fil"}
         </p>
         <p className="text-xs text-gray-500">
           Brug det, hvis I selv har korrekturlæst eller oversat underteksterne, f.eks. til tegnsprog eller en

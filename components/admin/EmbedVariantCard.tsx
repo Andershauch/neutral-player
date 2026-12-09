@@ -8,6 +8,8 @@ import VariantSubtitlesPanel, { type SubtitleItem } from "./VariantSubtitlesPane
 import CustomMuxPlayer from "@/components/player/CustomMuxPlayer";
 import Card from "@/components/ui/Card";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
+import { getVariantVideoSource } from "@/lib/video/direct-url";
+import VariantSourceUrlForm from "./VariantSourceUrlForm";
 
 const MuxVideoUploader = dynamic(() => import("./MuxUploader"), {
   loading: () => <p className="text-xs font-semibold text-gray-500">Indlæser uploader...</p>,
@@ -22,6 +24,7 @@ interface VariantItem {
   title: string | null;
   lang: string;
   muxPlaybackId: string | null;
+  sourceUrl: string | null;
   posterFrameUrl: string | null;
   views: number;
   subtitles?: SubtitleItem[];
@@ -30,28 +33,33 @@ interface VariantItem {
 interface EmbedVariantCardProps {
   variant: VariantItem;
   languages: LanguageOption[];
+  /// False when no video provider is configured: only links can be used.
+  videoUploadEnabled: boolean;
 }
 
-export default function EmbedVariantCard({ variant, languages }: EmbedVariantCardProps) {
+export default function EmbedVariantCard({ variant, languages, videoUploadEnabled }: EmbedVariantCardProps) {
   const router = useRouter();
   const mediaRef = useRef<HTMLDivElement | null>(null);
   const posterInputRef = useRef<HTMLInputElement | null>(null);
-  const shouldGateMedia = Boolean(variant.muxPlaybackId);
+  const videoSource = getVariantVideoSource(variant);
+  const shouldGateMedia = videoSource !== null;
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState(variant.title || "");
   const [isMediaActive, setIsMediaActive] = useState(
     () => !shouldGateMedia || (typeof window !== "undefined" && typeof IntersectionObserver === "undefined")
   );
 
-  const hasVideo = Boolean(variant.muxPlaybackId);
+  const hasVideo = videoSource !== null;
   const hasPoster = Boolean(variant.posterFrameUrl);
   const statusTone = hasVideo ? "border-emerald-100 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-800";
-  const statusTitle = hasVideo ? "Klar til deling" : "Næste skridt: upload video";
+  const statusTitle = hasVideo ? "Klar til deling" : "Næste skridt: tilføj video";
   const statusHint = hasVideo
     ? hasPoster
       ? "Video og posterframe er klar til brug i embed-afspilleren."
       : "Videoen er klar. Tilføj gerne en posterframe for et skarpere preview."
-    : "Upload en video for at gøre denne version klar til preview og embed.";
+    : videoUploadEnabled
+      ? "Upload en video eller indsæt et link for at gøre denne version klar til preview og embed."
+      : "Indsæt et link til videoen for at gøre denne version klar til preview og embed.";
 
   useEffect(() => {
     setTitleDraft(variant.title || "");
@@ -152,6 +160,18 @@ export default function EmbedVariantCard({ variant, languages }: EmbedVariantCar
     const data = (await res.json()) as { error?: string };
     if (!res.ok) {
       throw new Error(data.error || "Kunne ikke gemme posterframe.");
+    }
+  }, { onSuccess: () => router.refresh() });
+
+  const removeLinkAction = useAsyncAction(async () => {
+    const res = await fetch(`/api/variants/${variant.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sourceUrl: null }),
+    });
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    if (!res.ok) {
+      throw new Error(data.error || "Kunne ikke fjerne linket.");
     }
   }, { onSuccess: () => router.refresh() });
 
@@ -336,7 +356,7 @@ export default function EmbedVariantCard({ variant, languages }: EmbedVariantCar
       <div className={`rounded-2xl border px-4 py-3 ${statusTone}`}>
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[10px] font-black uppercase tracking-[0.2em]">{statusTitle}</p>
-          <p className="text-[10px] font-black uppercase tracking-widest">{hasVideo ? "Preview og embed er aktivt" : "Upload mangler"}</p>
+          <p className="text-[10px] font-black uppercase tracking-widest">{hasVideo ? "Preview og embed er aktivt" : "Video mangler"}</p>
         </div>
         <p className="mt-2 text-sm font-semibold">{statusHint}</p>
       </div>
@@ -352,13 +372,14 @@ export default function EmbedVariantCard({ variant, languages }: EmbedVariantCar
               onClick={() => setIsMediaActive(true)}
               className="relative z-10 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[10px] font-black uppercase tracking-widest text-gray-700 transition hover:bg-gray-50"
             >
-              {variant.muxPlaybackId ? "Aktiver afspiller" : "Aktiver uploader"}
+              Aktiver afspiller
             </button>
           </>
-        ) : variant.muxPlaybackId ? (
+        ) : videoSource ? (
           <CustomMuxPlayer
             variantId={variant.id}
-            playbackId={variant.muxPlaybackId}
+            playbackId={videoSource.kind === "mux" ? videoSource.playbackId : undefined}
+            src={videoSource.kind === "url" ? videoSource.url : undefined}
             poster={variant.posterFrameUrl || undefined}
             subtitles={(variant.subtitles || []).filter((s) => s.status === "ready" && s.enabled)}
             onPlay={trackView}
@@ -366,17 +387,44 @@ export default function EmbedVariantCard({ variant, languages }: EmbedVariantCar
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-gradient-to-br from-gray-100 via-white to-blue-50 p-5 text-center">
             <div className="max-w-sm space-y-2">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">Upload første video</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">Tilføj video</p>
               <p className="text-sm text-gray-600">
-                Når uploaden er gennemført, bliver denne version klar til preview, posterframe og embed.
+                {videoUploadEnabled
+                  ? "Upload en fil, eller brug et link til en video, der ligger et andet sted."
+                  : "Brug et link til en video, der ligger et andet sted. Upload kræver Mux-nøgler under Indstillinger."}
               </p>
             </div>
+            {videoUploadEnabled ? (
+              <div className="w-full max-w-sm">
+                <MuxVideoUploader onUploadSuccess={onUploadSuccess} />
+              </div>
+            ) : null}
             <div className="w-full max-w-sm">
-              <MuxVideoUploader onUploadSuccess={onUploadSuccess} />
+              <VariantSourceUrlForm variantId={variant.id} />
             </div>
           </div>
         )}
       </div>
+
+      {videoSource?.kind === "url" ? (
+        <div className="space-y-2 rounded-2xl border border-gray-100 bg-gray-50/80 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[10px] font-black uppercase tracking-widest text-gray-500">Videolink</p>
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm("Fjern linket fra denne version?")) void removeLinkAction.run();
+              }}
+              disabled={removeLinkAction.isPending}
+              className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
+              {removeLinkAction.isPending ? "Fjerner..." : "Fjern link"}
+            </button>
+          </div>
+          <p className="break-all text-sm text-gray-600">{videoSource.url}</p>
+          {removeLinkAction.error ? <p className="text-xs font-semibold text-red-600">{removeLinkAction.error}</p> : null}
+        </div>
+      ) : null}
 
       <div className="space-y-3 rounded-2xl border border-gray-100 bg-gray-50/80 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -393,7 +441,7 @@ export default function EmbedVariantCard({ variant, languages }: EmbedVariantCar
           <button
             type="button"
             onClick={() => posterInputRef.current?.click()}
-            disabled={!variant.muxPlaybackId || posterAction.isPending}
+            disabled={!hasVideo || posterAction.isPending}
             className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
             {posterAction.isPending ? "Gemmer..." : "Upload posterframe"}
@@ -414,12 +462,13 @@ export default function EmbedVariantCard({ variant, languages }: EmbedVariantCar
         variantId={variant.id}
         variantLang={variant.lang}
         hasVideo={hasVideo}
+        canAutoCaption={videoSource?.kind !== "url"}
         subtitles={variant.subtitles || []}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-100 bg-gray-50/70 px-3 py-2.5">
         <div className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{variant.lang.toUpperCase()} version</div>
-        <div className="text-[10px] font-bold uppercase tracking-widest text-gray-600">{hasVideo ? "Video klar" : "Mangler upload"}</div>
+        <div className="text-[10px] font-bold uppercase tracking-widest text-gray-600">{hasVideo ? "Video klar" : "Mangler video"}</div>
       </div>
     </Card>
   );
