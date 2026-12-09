@@ -30,7 +30,12 @@ export default function AddMemberForm({ canAssignOwner }: AddMemberFormProps) {
         body: JSON.stringify({ email, role }),
       });
 
-      const data = (await res.json()) as { error?: string; emailSent?: boolean; inviteUrl?: string };
+      const data = (await res.json()) as {
+        error?: string;
+        emailSent?: boolean;
+        emailReason?: string | null;
+        inviteUrl?: string;
+      };
       if (!res.ok) {
         throw new Error(data.error || "Kunne ikke sende invitation.");
       }
@@ -38,7 +43,9 @@ export default function AddMemberForm({ canAssignOwner }: AddMemberFormProps) {
       setMessage(
         data.emailSent
           ? "Invitationen er sendt på email."
-          : "Invitationen er oprettet. Kopiér linket nedenfor og send det til brugeren."
+          : data.emailReason === "provider-error"
+            ? "Invitationen er oprettet, men mailen kunne ikke sendes. Tjek mailindstillingerne, eller kopiér linket nedenfor og send det til brugeren."
+            : "Invitationen er oprettet. Mail er ikke sat op, så kopiér linket nedenfor og send det til brugeren."
       );
       setInviteUrl(data.inviteUrl || null);
       setEmail("");

@@ -19,6 +19,7 @@ export default function InviteActions({ inviteId, inviteEmail }: InviteActionsPr
       const data = (await res.json()) as {
         error?: string;
         emailSent?: boolean;
+        emailReason?: string | null;
         inviteUrl?: string;
       };
 
@@ -28,7 +29,11 @@ export default function InviteActions({ inviteId, inviteEmail }: InviteActionsPr
 
       if (!data.emailSent && data.inviteUrl) {
         await navigator.clipboard.writeText(data.inviteUrl);
-        alert("Email er ikke sat op endnu. Invitationslink er kopieret til udklipsholderen.");
+        alert(
+          data.emailReason === "provider-error"
+            ? "Mailen kunne ikke sendes. Invitationslinket er kopieret til udklipsholderen, så du kan sende det selv."
+            : "Mail er ikke sat op. Invitationslinket er kopieret til udklipsholderen, så du kan sende det selv."
+        );
       }
 
       router.refresh();
