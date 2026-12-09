@@ -1,5 +1,5 @@
 /*
- * Neutralplayer embed resize helper (optional).
+ * Video embed resize helper (optional).
  * Lets the embed grow and shrink when the viewer opens the text version.
  * Reads the origin from its own src, only trusts messages from that origin and
  * from an iframe on this page, and uses no cookies or tracking.
@@ -18,8 +18,8 @@
   }
 
   // One listener per page, even if the script is included for several embeds.
-  if (window.__neutralplayerResize) return;
-  window.__neutralplayerResize = true;
+  if (window.__videoEmbedResize) return;
+  window.__videoEmbedResize = true;
 
   var MIN_HEIGHT = 120;
   var MAX_HEIGHT = 5000;
@@ -35,7 +35,8 @@
   window.addEventListener("message", function (event) {
     if (event.origin !== origin) return;
     var data = event.data;
-    if (!data || data.type !== "neutralplayer:height") return;
+    // "neutralplayer:height" comes from an embed page that was open before an update.
+    if (!data || (data.type !== "video-embed:height" && data.type !== "neutralplayer:height")) return;
     if (typeof data.height !== "number" || !isFinite(data.height)) return;
 
     var frame = findFrame(event.source);
@@ -47,7 +48,7 @@
     wrapper.style.height = height + "px";
 
     // Tell the embed that resizing works, so it can stop limiting the text height.
-    event.source.postMessage({ type: "neutralplayer:resize-active" }, origin);
+    event.source.postMessage({ type: "video-embed:resize-active" }, origin);
   });
 
   // If the embed loaded before this script, it never got an answer: ask it to report again.
@@ -55,7 +56,7 @@
   for (var i = 0; i < frames.length; i++) {
     var src = frames[i].getAttribute("src") || "";
     if (src.indexOf(origin + "/embed/") === 0 && frames[i].contentWindow) {
-      frames[i].contentWindow.postMessage({ type: "neutralplayer:parent-ready" }, origin);
+      frames[i].contentWindow.postMessage({ type: "video-embed:parent-ready" }, origin);
     }
   }
 })();

@@ -45,14 +45,15 @@ export function useEmbedHeightReporter({
     };
 
     const report = () => {
-      window.parent.postMessage({ type: "neutralplayer:height", height: measure() }, "*");
+      window.parent.postMessage({ type: "video-embed:height", height: measure() }, "*");
     };
 
     const onMessage = (event: MessageEvent) => {
       if (event.source !== window.parent) return;
       const type = (event.data as { type?: unknown } | null)?.type;
-      if (type === "neutralplayer:resize-active") setResizeActive(true);
-      if (type === "neutralplayer:parent-ready") report();
+      // The "neutralplayer:" names come from host pages that still have the old script cached.
+      if (type === "video-embed:resize-active" || type === "neutralplayer:resize-active") setResizeActive(true);
+      if (type === "video-embed:parent-ready" || type === "neutralplayer:parent-ready") report();
     };
 
     window.addEventListener("message", onMessage);
