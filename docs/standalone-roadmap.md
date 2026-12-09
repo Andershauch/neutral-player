@@ -54,9 +54,20 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
 - Mangler (flyttet til senere faser): mail-indstillinger (fase 5) og offentlig URL i appen (fase 7). `.env` skal derfor stadig have `NEXTAUTH_URL` og evt. mail-nøgler.
 - Bemærk: skiftes `NEXTAUTH_SECRET`, kan gemte hemmeligheder ikke længere læses og skal indtastes igen.
 
-### Fase 3: Direkte URL som videoudbyder
-**Status:** `TODO`
-- Anden implementering af `VideoProvider`: direkte URL (MP4/HLS) uden Mux.
+### Fase 3: Direkte link som videokilde
+**Status:** `DONE`
+- En version kan bruge et link til en video, der ligger et andet sted (MP4/WebM-fil eller HLS-playliste), i stedet for en upload til Mux.
+- Landet 2026-12-09:
+  - Ny kolonne `Variant.sourceUrl` (migration `20261209100000_add_variant_source_url`, additiv).
+  - `lib/video/direct-url.ts`: validering af links (kun http/https, ingen brugernavn/adgangskode, skal ende på `.mp4`, `.m4v`, `.webm`, `.mov` eller `.m3u8`) og `getVariantVideoSource`, som afgør om en version afspilles fra Mux eller et link.
+  - Projekteditoren: feltet "Link til video" står ved siden af uploaderen. Uden Mux-nøgler vises kun linkfeltet. Et link kan fjernes igen. Ændringer skrives i aktivitetsloggen (`TILFOEJ_VIDEOLINK`, `FJERN_VIDEOLINK`).
+  - Embed og preview afspiller linket med samme afspiller (`<mux-video src>`), uden Mux Data-sporing.
+  - Undertekster til link-versioner: kun egne .vtt-filer. Automatiske undertekster kræver en upload.
+  - Dashboard, projektliste og aktiveringstjeklisten tæller link-versioner som "video klar".
+- Begrænsninger:
+  - Serveren henter aldrig linket (det kan ligge på et intranet, og det undgår SSRF). Et dødt link opdages først, når videoen afspilles.
+  - HLS-links kræver, at serveren sender CORS-headere. MP4-filer afspilles også uden.
+  - Ingen automatisk thumbnail eller varighed. Posterframe kan uploades manuelt.
 
 ### Fase 4: Interne videoer
 **Status:** `TODO`
@@ -95,3 +106,5 @@ Neutralplayer går fra hosted multi-tenant SaaS til en installérbar, white-labe
 - 2026-12-07: Videoudbyder-interfacet kom i fase 2 (før direkte URL), fordi indstillingerne skulle have et sted at bo.
 - 2026-12-07: Indstillinger gemmes i tabellen `AppSetting`; hemmeligheder krypteres med en nøgle afledt af `NEXTAUTH_SECRET` (ingen ekstra nøgle i `.env`).
 - 2026-12-07: Værdier gemt i appen vinder over miljøvariabler; miljøvariabler bruges som fallback.
+- 2026-12-09: Direkte link er en videokilde pr. version (`Variant.sourceUrl`), ikke en ny `VideoProvider`: der er intet at uploade eller behandle, så provider-interfacet forbliver for uploadede videoer.
+- 2026-12-09: Serveren henter aldrig et videolink; det valideres kun på form og filendelse.
